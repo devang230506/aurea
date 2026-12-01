@@ -20,7 +20,7 @@ export function PriceBar() {
   const model = useMemo(() => RING_MODELS.find((m) => m.id === ringModelId), [ringModelId]);
   const metal = useMemo(() => METALS.find((m) => m.id === metalId), [metalId]);
 
-  const isVisibleRoute = pathname === "/design-lab" || pathname === "/checkout" || (pathname === "/diamonds" && !!diamond);
+  const isVisibleRoute = pathname === "/checkout" || (pathname === "/diamonds" && !!diamond);
   if (!isVisibleRoute) return null;
   if (!diamond && pathname === "/checkout") return null;
 

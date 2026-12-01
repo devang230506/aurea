@@ -1,64 +1,111 @@
+"use client";
+
 import Link from "next/link";
+import { Reveal } from "@/components/motion/Reveal";
+
+const PAYMENT_METHODS = ["VISA", "Mastercard", "AMEX", "Apple Pay", "Bank Wire"];
 
 export function Footer() {
   return (
-    <footer className="bg-ink text-white py-12 border-t border-line mt-auto">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-12 mb-8">
-          <div className="col-span-2 md:col-span-1">
-            <span className="font-serif text-xl font-medium tracking-tight">AUREA</span>
-            <p className="mt-3 text-sm text-white/60 leading-relaxed">
-              Certified diamonds. Bespoke rings. Lifetime warranty.
+    <footer className="bg-theme-bg text-theme-text pt-16 pb-10 border-t border-theme-border mt-auto overflow-hidden">
+      <div className="max-w-container mx-auto px-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-10 mb-14">
+          <div className="col-span-2 md:col-span-1 space-y-4">
+            <span className="font-sans text-fluid-label font-semibold uppercase tracking-[0.14em] text-theme-accent">
+              Maison AUREA
+            </span>
+            <p className="text-sm text-theme-soft leading-relaxed max-w-xs">
+              Independent diamond intelligence and bespoke ring craftsmanship. GIA, IGI &amp; GCAL
+              certified stones with AI-backed price and quality scoring.
             </p>
+            <div className="flex items-center gap-4 pt-1 text-xs text-theme-muted">
+              <a
+                href="https://instagram.com"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-theme-accent hover:translate-x-0.5 transition-all"
+              >
+                Instagram
+              </a>
+              <a
+                href="https://pinterest.com"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-theme-accent hover:translate-x-0.5 transition-all"
+              >
+                Pinterest
+              </a>
+              <a
+                href="https://youtube.com"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-theme-accent hover:translate-x-0.5 transition-all"
+              >
+                YouTube
+              </a>
+            </div>
           </div>
+
           <div>
-            <h4 className="font-medium text-xs uppercase mb-3">Shop</h4>
-            <ul className="space-y-2 text-sm text-white/70">
-              <li>
-                <Link href="/diamonds" className="hover:text-gold transition-colors">
-                  Diamonds
-                </Link>
-              </li>
-              <li>
-                <Link href="/design-lab" className="hover:text-gold transition-colors">
-                  Design Lab
-                </Link>
-              </li>
-              <li>
-                <Link href="/checkout" className="hover:text-gold transition-colors">
-                  Checkout
-                </Link>
-              </li>
+            <h4 className="font-sans text-fluid-label font-semibold uppercase tracking-[0.12em] text-theme-text mb-4">Shop</h4>
+            <ul className="space-y-2.5 text-sm text-theme-soft">
+              <li><Link href="/diamonds" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Natural Diamonds</Link></li>
+              <li><Link href="/diamonds?type=Lab-Grown" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Lab-Grown Diamonds</Link></li>
+              <li><Link href="/design-lab" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Engagement Rings</Link></li>
+              <li><Link href="/#popular-styles" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Popular Styles</Link></li>
+              <li><Link href="/product/solitaire-ring" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">360° Studio</Link></li>
             </ul>
           </div>
+
           <div>
-            <h4 className="font-medium text-xs uppercase mb-3">Support</h4>
-            <ul className="space-y-2 text-sm text-white/70">
-              <li>
-                <Link href="/diamonds" className="hover:text-gold transition-colors">
-                  Shipping &amp; Delivery
-                </Link>
-              </li>
-              <li>
-                <Link href="/diamonds" className="hover:text-gold transition-colors">
-                  30-Day Returns
-                </Link>
-              </li>
-              <li>
-                <Link href="/diamonds" className="hover:text-gold transition-colors">
-                  Certification
-                </Link>
-              </li>
-              <li>
-                <Link href="/diamonds" className="hover:text-gold transition-colors">
-                  Lifetime Warranty
-                </Link>
-              </li>
+            <h4 className="font-sans text-fluid-label font-semibold uppercase tracking-[0.12em] text-theme-text mb-4">
+              Education &amp; Care
+            </h4>
+            <ul className="space-y-2.5 text-sm text-theme-soft">
+              <li><Link href="/#diamond-shapes" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Diamond Shape Guide</Link></li>
+              <li><Link href="/#diamond-types" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Natural vs. Lab-Grown</Link></li>
+              <li><Link href="/diamonds" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">GIA &amp; IGI Grading</Link></li>
+              <li><Link href="/checkout" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Insured Shipping &amp; Returns</Link></li>
+              <li><Link href="/design-lab" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Lifetime Warranty</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-sans text-fluid-label font-semibold uppercase tracking-[0.12em] text-theme-text mb-4">Company</h4>
+            <ul className="space-y-2.5 text-sm text-theme-soft">
+              <li><Link href="/#social-proof" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Press &amp; Reviews</Link></li>
+              <li><Link href="/#newsletter" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Concierge Gemologists</Link></li>
+              <li><Link href="/diamonds" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Conflict-Free Sourcing</Link></li>
+              <li><Link href="/checkout" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Financing &amp; Wire</Link></li>
             </ul>
           </div>
         </div>
-        <div className="pt-6 border-t border-white/10 flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-sm text-white/50">
-          <p>© 2026 AUREA. All rights reserved.</p>
+
+        {/* Big Brand Wordmark Reveal on Scroll */}
+        <Reveal variant="line-mask" className="border-t border-theme-border pt-8 pb-6 text-center">
+          <p className="font-serif text-[clamp(3.5rem,14vw,11rem)] leading-none tracking-[0.14em] text-theme-text/10 select-none">
+            AUREA
+          </p>
+        </Reveal>
+
+        <div className="pt-6 border-t border-theme-border flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 text-xs text-theme-muted">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <span>&copy; 2026 AUREA Fine Jewellery. All rights reserved.</span>
+            <Link href="/#newsletter" className="hover:text-theme-text transition-colors">Privacy Policy</Link>
+            <Link href="/#newsletter" className="hover:text-theme-text transition-colors">Terms of Use</Link>
+            <Link href="/#newsletter" className="hover:text-theme-text transition-colors">Accessibility</Link>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2" aria-label="Accepted payment methods">
+            {PAYMENT_METHODS.map((pm) => (
+              <span
+                key={pm}
+                className="px-2.5 py-1 rounded border border-theme-border bg-theme-surface font-sans text-fluid-label font-medium text-theme-soft"
+              >
+                {pm}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     </footer>

@@ -1,29 +1,45 @@
 "use client";
+
 import { Suspense, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { DIAMONDS, RING_MODELS, METALS } from "@/lib/data";
 import { CheckoutSummary } from "@/components/checkout/CheckoutSummary";
 import { calculateRingPrice } from "@/lib/utils";
+import { useCart } from "@/lib/contexts/CartContext";
+import { decodeConfigFromParams } from "@/lib/design-lab/schema";
+import { calculateDesignPricing } from "@/lib/design-lab/pricing";
 
 function CheckoutContent() {
   const searchParams = useSearchParams();
+  const { cart } = useCart();
 
   const diamondId = searchParams.get("diamond");
   const modelId = searchParams.get("model");
   const variantId = searchParams.get("variant");
   const metalId = searchParams.get("metal");
-  const ringSize = searchParams.get("size");
+  const ringSize = searchParams.get("size") ?? searchParams.get("sz");
+  const hasDesignLabParams = Boolean(searchParams.get("hs") || searchParams.get("bs"));
 
   const diamond = useMemo(() => (diamondId ? DIAMONDS.find((d) => d.id === diamondId) || null : null), [diamondId]);
   const model = useMemo(() => (modelId ? RING_MODELS.find((m) => m.id === modelId) || null : null), [modelId]);
   const variant = useMemo(() => model?.variants.find((v) => v.id === variantId) || null, [model, variantId]);
   const metal = useMemo(() => (metalId ? METALS.find((m) => m.id === metalId) || null : null), [metalId]);
 
-  const ringPrice = calculateRingPrice(model, variantId, metal);
+  const designLabFallback = useMemo(() => {
+    if (!hasDesignLabParams) return null;
+    const cfg = decodeConfigFromParams(searchParams);
+    const pricing = calculateDesignPricing(cfg);
+    return { cfg, pricing };
+  }, [hasDesignLabParams, searchParams]);
+
+  const ringPrice = designLabFallback
+    ? designLabFallback.pricing.settingPrice
+    : calculateRingPrice(model, variantId, metal);
   const total = (diamond?.price || 0) + ringPrice;
 
   return (
     <CheckoutSummary
+      cartItems={cart}
       diamond={diamond}
       model={model}
       variant={variant}
@@ -31,6 +47,7 @@ function CheckoutContent() {
       ringSize={ringSize}
       ringPrice={ringPrice}
       total={total}
+      designLabConfig={designLabFallback?.cfg ?? null}
     />
   );
 }

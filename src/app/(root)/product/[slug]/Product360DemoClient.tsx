@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { Product360Viewer } from "@/components/product-360/Product360Viewer";
 import { Product360Config } from "@/components/product-360/types";
+import { RING_MODELS } from "@/lib/data";
 import { Button } from "@/components/ui/Button";
 import { ChevronLeft } from "lucide-react";
 
@@ -14,26 +15,18 @@ interface Product360DemoClientProps {
 
 export function Product360DemoClient({ slug, title, subtitle }: Product360DemoClientProps) {
   const config: Product360Config = useMemo(() => {
-    const frames = Array.from(
-      { length: 36 },
-      (_, i) => `https://picsum.photos/seed/${slug}-${String(i + 1).padStart(2, "0")}/1600/1200.webp`
-    );
-    const lqipFrames = Array.from(
-      { length: 36 },
-      (_, i) => `https://picsum.photos/seed/${slug}-${String(i + 1).padStart(2, "0")}/200/150.webp`
-    );
+    const frames = RING_MODELS.map((m) => m.image);
 
     return {
-      src: { type: "sequence", frames, lqipFrames },
+      src: { type: "sequence", frames },
       poster: frames[0],
       height: 520,
-      autoRotate: true,
-      autoRotateSpeed: 0.3,
+      autoRotate: false,
       enableZoom: true,
       enablePan: true,
       hotspots: [
-        { id: "crown", label: "6-Prong Platinum Crown", frame: 4, x: 50, y: 38 },
-        { id: "band", label: "Hand-Polished Comfort Band", frame: 18, x: 48, y: 64 },
+        { id: "crown", label: `AUREA ${slug} Crown`, frame: 0, x: 50, y: 38 },
+        { id: "band", label: "Hand-Polished Comfort Band", frame: 4, x: 48, y: 64 },
       ],
     };
   }, [slug]);

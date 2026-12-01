@@ -1,10 +1,17 @@
 "use client";
+
+import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { Check, Minus, Plus, Trash2 } from "lucide-react";
 import { Diamond, RingModel, Metal } from "@/lib/data";
+import { CartItem, getCartItemUnitPrice, useCart } from "@/lib/contexts/CartContext";
+import { RingDesignConfig } from "@/lib/design-lab/schema";
 import { formatPrice } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 
 interface CheckoutSummaryProps {
+  cartItems: CartItem[];
   diamond: Diamond | null;
   model: RingModel | null;
   variant: { id: string; name: string; price: number } | null;
@@ -12,9 +19,11 @@ interface CheckoutSummaryProps {
   ringSize: string | null;
   ringPrice: number;
   total: number;
+  designLabConfig?: RingDesignConfig | null;
 }
 
 export function CheckoutSummary({
+  cartItems,
   diamond,
   model,
   variant,
@@ -22,105 +31,245 @@ export function CheckoutSummary({
   ringSize,
   ringPrice,
   total,
+  designLabConfig,
 }: CheckoutSummaryProps) {
-  if (!diamond) {
+  const { subtotal, updateQuantity, remove, clear } = useCart();
+  const [orderId, setOrderId] = useState<string | null>(null);
+
+  if (orderId) {
+    return (
+      <div className="text-center py-16 px-6 bg-card border border-line rounded-2xl space-y-4">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+          <Check className="w-7 h-7" />
+        </div>
+        <h2 className="font-serif text-2xl font-medium text-ink">Order Confirmed</h2>
+        <p className="text-sm text-ink-soft max-w-md mx-auto">
+          Thank you for choosing AUREA. Your bespoke order reference is{" "}
+          <strong className="font-sans font-semibold text-ink">{orderId}</strong>.
+        </p>
+        <div className="flex justify-center gap-3 pt-2">
+          <Link href="/diamonds">
+            <Button>Continue Shopping</Button>
+          </Link>
+          <Link href="/design-lab">
+            <Button variant="secondary">Return to Design Lab</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  // Primary Path: Render Full Shopping Bag (Custom Design Lab Rings + Diamonds)
+  if (cartItems.length > 0) {
+    return (
+      <div className="space-y-6">
+        <div className="bg-card border border-line rounded-2xl p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-line pb-3">
+            <h2 className="font-serif text-xl font-medium text-ink">
+              Your Bag ({cartItems.reduce((s, i) => s + (i.quantity ?? 1), 0)} Items)
+            </h2>
+            <Link href="/design-lab" className="text-xs font-medium text-gold-dark hover:underline">
+              + Design Another Ring
+            </Link>
+          </div>
+
+          <ul className="divide-y divide-line">
+            {cartItems.map((item) => {
+              const title =
+                item.title ??
+                `${item.diamond.carat.toFixed(2)} CT ${item.diamond.shape} ${item.diamond.color} ${item.diamond.clarity} ${item.diamond.type}`;
+              const metalLabel =
+                typeof item.ring?.metal === "string"
+                  ? item.ring.metal
+                  : item.ring?.metal?.name;
+              const subtitle =
+                item.subtitle ??
+                [
+                  `${item.diamond.cert} ${item.diamond.certNo}`,
+                  metalLabel,
+                  item.ring?.ringSize ? `US ${item.ring.ringSize}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
+              const imgSrc = item.image || item.diamond.image;
+              const unitPrice = getCartItemUnitPrice(item);
+              const qty = item.quantity ?? 1;
+
+              return (
+                <li key={item.id} className="py-5 flex flex-col sm:flex-row gap-4 sm:items-center">
+                  <div className="w-24 h-24 rounded-xl bg-bg-alt overflow-hidden shrink-0 border border-line/60 relative">
+                    <Image
+                      src={imgSrc}
+                      alt={title}
+                      fill
+                      sizes="96px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-serif text-lg font-medium text-ink">{title}</h3>
+                    <p className="text-xs text-ink-soft mt-1">{subtitle}</p>
+                    {item.sku && (
+                      <p className="font-sans text-[11px] uppercase tracking-[0.08em] text-muted mt-1">SKU: {item.sku}</p>
+                    )}
+                    {item.shipByDate && (
+                      <p className="text-xs text-emerald-700 mt-1">Ships by {item.shipByDate}</p>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between sm:flex-col sm:items-end gap-3">
+                    <span className="font-serif text-xl font-medium text-ink tabular-nums">
+                      {formatPrice(unitPrice * qty)}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <div className="inline-flex items-center border border-line rounded-md">
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(item.id, qty - 1)}
+                          aria-label={`Decrease quantity for ${title}`}
+                          className="p-1.5 text-ink-soft hover:text-ink"
+                        >
+                          <Minus className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="px-2.5 text-xs font-sans tabular-nums">{qty}</span>
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(item.id, qty + 1)}
+                          aria-label={`Increase quantity for ${title}`}
+                          className="p-1.5 text-ink-soft hover:text-ink"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => remove(item.id)}
+                        aria-label={`Remove ${title}`}
+                        className="p-2 text-muted hover:text-red-600 transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <div className="bg-ink text-white rounded-2xl p-6">
+          <div className="space-y-3">
+            <div className="flex justify-between text-sm">
+              <span className="text-white/70">Subtotal</span>
+              <span className="font-medium tabular-nums">{formatPrice(subtotal)}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-white/70">Insured Express Shipping</span>
+              <span className="font-medium text-emerald-300">Complimentary</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-white/70">Estimated Tax</span>
+              <span className="text-white/70">Calculated at payment</span>
+            </div>
+            <div className="flex justify-between pt-3 border-t border-white/10 font-serif text-2xl font-medium">
+              <span>Order Total</span>
+              <span className="tabular-nums">{formatPrice(subtotal)}</span>
+            </div>
+          </div>
+
+          <div className="mt-6 pt-6 border-t border-white/10 flex flex-col sm:flex-row gap-3">
+            <Button
+              className="flex-1 bg-white text-ink hover:bg-white/90"
+              onClick={() => {
+                const ref = `AUR-${Date.now().toString(36).toUpperCase()}`;
+                clear();
+                setOrderId(ref);
+              }}
+            >
+              Place Bespoke Order
+            </Button>
+            <Link href="/design-lab" className="flex-1">
+              <Button variant="outline" className="w-full bg-transparent text-white border-white/30 hover:bg-white/10">
+                Modify in Design Lab
+              </Button>
+            </Link>
+          </div>
+          <p className="text-xs text-white/50 text-center mt-4">
+            Free Shipping • 30-Day Returns • Lifetime Warranty • Made to Order (10–14 Days)
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Fallback Path: URL-shared Design Lab or legacy diamond/model checkout URL
+  if (!diamond && !designLabConfig) {
     return (
       <div className="text-center py-16 bg-card border border-line rounded-2xl">
-        <h3 className="font-serif text-xl font-medium text-ink mb-2">No Order Started</h3>
-        <p className="text-ink-soft mb-6">Select a diamond first to begin your order.</p>
-        <Link href="/diamonds">
-          <Button>Shop Diamonds</Button>
-        </Link>
+        <h3 className="font-serif text-xl font-medium text-ink mb-2">Your Bag Is Empty</h3>
+        <p className="text-ink-soft mb-6">Select a certified diamond or configure a custom ring in the Design Lab.</p>
+        <div className="flex justify-center gap-3">
+          <Link href="/design-lab">
+            <Button>Open Design Lab</Button>
+          </Link>
+          <Link href="/diamonds">
+            <Button variant="secondary">Shop Diamonds</Button>
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div className="bg-card border border-line rounded-2xl p-6">
-        <h2 className="font-serif text-lg font-medium mb-4">Selected Diamond</h2>
-        <div className="flex gap-4 items-center">
-          <div className="w-24 h-24 rounded-xl bg-bg-alt bg-diamond-placeholder overflow-hidden flex-shrink-0 border border-line/60">
-            <img src={diamond.image} alt={diamond.shape} className="w-full h-full object-cover" />
-          </div>
-          <div className="flex-1">
-            <h3 className="font-serif text-lg font-medium text-ink">
-              {diamond.carat.toFixed(2)} ct {diamond.shape} {diamond.type === "Lab-Grown" ? "Lab" : ""} Diamond
-            </h3>
-            <p className="text-sm text-ink-soft mt-1">
-              {diamond.color} Color • {diamond.clarity} Clarity • {diamond.cut} Cut • {diamond.cert} Certified
-            </p>
-            <p className="font-serif text-xl font-medium text-ink mt-2">{formatPrice(diamond.price)}</p>
-          </div>
-        </div>
-      </div>
-
-      {model && metal && (
+      {diamond && (
         <div className="bg-card border border-line rounded-2xl p-6">
-          <h2 className="font-serif text-lg font-medium mb-4">Custom Ring</h2>
-          <div className="flex gap-4 items-center mb-4">
-            <div className="w-20 h-20 rounded-xl bg-ring-placeholder overflow-hidden flex-shrink-0 border border-line/60">
-              <img src={model.image} alt={model.name} className="w-full h-full object-cover" />
+          <h2 className="font-serif text-lg font-medium mb-4">Selected Diamond</h2>
+          <div className="flex gap-4 items-center">
+            <div className="w-24 h-24 rounded-xl bg-bg-alt overflow-hidden flex-shrink-0 border border-line/60 relative">
+              <Image src={diamond.image} alt={diamond.shape} fill sizes="96px" className="object-cover" />
             </div>
-            <div className="flex-1 space-y-1.5 text-sm">
-              <div className="flex justify-between">
-                <span className="text-ink-soft">Model</span>
-                <span className="font-medium text-ink">{model.name}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-ink-soft">Variant</span>
-                <span className="font-medium text-ink">{variant ? variant.name : "Standard"}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-ink-soft">Metal</span>
-                <span className="font-medium text-ink">{metal.name}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-ink-soft">Size</span>
-                <span className="font-medium text-ink">{ringSize || "6"}</span>
-              </div>
+            <div className="flex-1">
+              <h3 className="font-serif text-lg font-medium text-ink">
+                {diamond.carat.toFixed(2)} CT {diamond.shape} {diamond.color} {diamond.clarity} {diamond.type}
+              </h3>
+              <p className="text-sm text-ink-soft mt-1">
+                {diamond.cut} Cut · {diamond.cert} {diamond.certNo}
+              </p>
+              <p className="font-serif text-xl font-medium text-ink mt-2 tabular-nums">
+                {formatPrice(diamond.price)}
+              </p>
             </div>
-          </div>
-          <div className="flex justify-between pt-3 border-t border-line font-serif text-lg font-medium text-ink">
-            <span>Ring Total</span>
-            <span>{formatPrice(ringPrice)}</span>
           </div>
         </div>
       )}
 
-      <div className="bg-ink text-white rounded-2xl p-6">
-        <div className="space-y-3">
-          <div className="flex justify-between text-sm">
-            <span className="text-white/70">Diamond</span>
-            <span className="font-medium">{formatPrice(diamond.price)}</span>
+      {designLabConfig ? (
+        <div className="bg-card border border-line rounded-2xl p-6 space-y-2 text-sm">
+          <h2 className="font-serif text-lg font-medium mb-2">Custom Setting</h2>
+          <div className="flex justify-between"><span className="text-ink-soft">Head</span><span className="font-medium">{designLabConfig.head.style} ({designLabConfig.head.metal} {designLabConfig.head.metalColor ?? ""})</span></div>
+          <div className="flex justify-between"><span className="text-ink-soft">Band</span><span className="font-medium">{designLabConfig.band.style} · {designLabConfig.band.widthMm}mm ({designLabConfig.band.metal} {designLabConfig.band.metalColor ?? ""})</span></div>
+          <div className="flex justify-between"><span className="text-ink-soft">Ring Size</span><span className="font-medium">US {designLabConfig.ringSize}</span></div>
+          <div className="flex justify-between pt-3 border-t border-line font-serif text-lg font-medium">
+            <span>Setting Total</span>
+            <span className="tabular-nums">{formatPrice(ringPrice)}</span>
           </div>
-          {model && metal && (
+        </div>
+      ) : (
+        model &&
+        metal && (
+          <div className="bg-card border border-line rounded-2xl p-6">
+            <h2 className="font-serif text-lg font-medium mb-4">Custom Ring</h2>
             <div className="flex justify-between text-sm">
-              <span className="text-white/70">Ring</span>
-              <span className="font-medium">{formatPrice(ringPrice)}</span>
+              <span className="text-ink-soft">{model.name} · {variant?.name ?? "Standard"} · {metal.name} (Size {ringSize || "6"})</span>
+              <span className="font-medium tabular-nums">{formatPrice(ringPrice)}</span>
             </div>
-          )}
-          <div className="flex justify-between pt-3 border-t border-white/10 font-serif text-2xl font-medium">
-            <span>Order Total</span>
-            <span>{formatPrice(total)}</span>
           </div>
-        </div>
-        <div className="mt-6 pt-6 border-t border-white/10 flex flex-col sm:flex-row gap-3">
-          <Button
-            className="flex-1 bg-white text-ink hover:bg-white/90"
-            onClick={() => alert("Order confirmed! Thank you for choosing AUREA.")}
-          >
-            Proceed to Secure Checkout
-          </Button>
-          <Link href={`/design-lab?diamond=${diamond.id}`} className="flex-1">
-            <Button variant="outline" className="w-full bg-transparent text-white border-white/30 hover:bg-white/10">
-              Modify Design
-            </Button>
-          </Link>
-        </div>
-        <p className="text-xs text-white/50 text-center mt-4">
-          Free Shipping • 30-Day Returns • Lifetime Warranty • Made to Order (10–14 Days)
-        </p>
+        )
+      )}
+
+      <div className="bg-ink text-white rounded-2xl p-6 flex items-center justify-between">
+        <span className="font-serif text-xl">Total</span>
+        <span className="font-serif text-2xl tabular-nums">{formatPrice(total)}</span>
       </div>
     </div>
   );
