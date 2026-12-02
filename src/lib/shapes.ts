@@ -1,120 +1,142 @@
 export interface CanonicalShape {
   id: string;
+  slug: string;
   label: string;
   queryShape: string;
   facetNote: string;
   localImage: string;
-  stockImage: string;
+  width: number;
+  height: number;
   alt: string;
 }
 
 /**
- * Single source of truth for diamond cuts across:
- * - Home "Shop by Shape" carousel
+ * Single source of truth for all 10 canonical diamond shapes across:
+ * - Home "Curated Shapes / Find your perfect cut" carousel
+ * - Curated Silhouettes fallback
  * - /diamonds inventory & filters
  * - Design Lab catalog compatibility
+ * - /dev/image-check QA inspector
  */
 export const DIAMOND_SHAPES: readonly CanonicalShape[] = [
   {
     id: "Round",
+    slug: "round",
     label: "Round",
     queryShape: "Round",
     facetNote: "58 Facets · Maximum Fire",
     localImage: "/images/shapes/shape-round.webp",
-    stockImage:
-      "https://images.unsplash.com/photo-1750767324156-03168af8f8a5?auto=format&fit=crop&w=400&q=85",
-    alt: "Round brilliant-cut diamond",
-  },
-  {
-    id: "Oval",
-    label: "Oval",
-    queryShape: "Oval",
-    facetNote: "Brilliant · Finger-Flattering",
-    localImage: "/images/shapes/shape-oval.webp",
-    stockImage:
-      "https://images.unsplash.com/photo-1750767323886-164156e82e62?auto=format&fit=crop&w=400&q=85",
-    alt: "Oval brilliant-cut diamond",
-  },
-  {
-    id: "Emerald",
-    label: "Emerald",
-    queryShape: "Emerald",
-    facetNote: "Step Cut · Hall of Mirrors",
-    localImage: "/images/shapes/shape-emerald.webp",
-    stockImage:
-      "https://images.unsplash.com/photo-1599707367072-cd6ada2bc375?auto=format&fit=crop&w=400&q=85",
-    alt: "Emerald step-cut diamond",
-  },
-  {
-    id: "Cushion",
-    label: "Cushion",
-    queryShape: "Cushion",
-    facetNote: "Pillow · Vintage Romance",
-    localImage: "/images/shapes/shape-cushion.webp",
-    stockImage:
-      "https://images.unsplash.com/photo-1645201233154-80125533a32c?auto=format&fit=crop&w=400&q=85",
-    alt: "Cushion modified brilliant diamond",
+    width: 400,
+    height: 400,
+    alt: "Round brilliant-cut diamond with 58 symmetrical star and pavilion facets",
   },
   {
     id: "Princess",
+    slug: "princess",
     label: "Princess",
     queryShape: "Princess",
     facetNote: "Square · Architectural",
     localImage: "/images/shapes/shape-princess.webp",
-    stockImage:
-      "https://images.unsplash.com/photo-1750767323908-b596494b8741?auto=format&fit=crop&w=400&q=85",
-    alt: "Princess square-cut diamond",
+    width: 400,
+    height: 400,
+    alt: "Princess square-cut diamond with sharp chevron crown facets",
+  },
+  {
+    id: "Emerald",
+    slug: "emerald",
+    label: "Emerald",
+    queryShape: "Emerald",
+    facetNote: "Step Cut · Hall of Mirrors",
+    localImage: "/images/shapes/shape-emerald.webp",
+    width: 400,
+    height: 400,
+    alt: "Emerald-cut diamond with elongated octagonal hall-of-mirrors step facets",
+  },
+  {
+    id: "Oval",
+    slug: "oval",
+    label: "Oval",
+    queryShape: "Oval",
+    facetNote: "Brilliant · Finger-Flattering",
+    localImage: "/images/shapes/shape-oval.webp",
+    width: 400,
+    height: 400,
+    alt: "Oval brilliant-cut diamond with elongated elliptical symmetry",
   },
   {
     id: "Pear",
+    slug: "pear",
     label: "Pear",
     queryShape: "Pear",
     facetNote: "Teardrop · Graceful Taper",
     localImage: "/images/shapes/shape-pear.webp",
-    stockImage:
-      "https://images.unsplash.com/photo-1750767323956-a17f166fe46c?auto=format&fit=crop&w=400&q=85",
-    alt: "Pear teardrop-cut diamond",
+    width: 400,
+    height: 400,
+    alt: "Pear teardrop-cut diamond with tapered apex and rounded base",
+  },
+  {
+    id: "Cushion",
+    slug: "cushion",
+    label: "Cushion",
+    queryShape: "Cushion",
+    facetNote: "Pillow · Vintage Romance",
+    localImage: "/images/shapes/shape-cushion.webp",
+    width: 400,
+    height: 400,
+    alt: "Cushion modified brilliant diamond with soft rounded pillow corners",
   },
   {
     id: "Radiant",
+    slug: "radiant",
     label: "Radiant",
     queryShape: "Radiant",
     facetNote: "70 Facets · Crushed Ice",
     localImage: "/images/shapes/shape-radiant.webp",
-    stockImage:
-      "https://images.unsplash.com/photo-1748598603856-a60dcca806cf?auto=format&fit=crop&w=400&q=85",
-    alt: "Radiant rectangular-cut diamond",
+    width: 400,
+    height: 400,
+    alt: "Radiant rectangular-cut diamond with trimmed corners and brilliant crushed-ice facets",
   },
   {
     id: "Marquise",
+    slug: "marquise",
     label: "Marquise",
     queryShape: "Marquise",
     facetNote: "Navette · Regal Silhouette",
     localImage: "/images/shapes/shape-marquise.webp",
-    stockImage:
-      "https://images.unsplash.com/photo-1750767323968-a4214fd67511?auto=format&fit=crop&w=400&q=85",
-    alt: "Marquise navette-cut diamond",
+    width: 400,
+    height: 400,
+    alt: "Marquise navette-cut diamond with elongated double-pointed ends",
   },
   {
     id: "Asscher",
+    slug: "asscher",
     label: "Asscher",
     queryShape: "Asscher",
     facetNote: "Octagonal · Art Deco",
     localImage: "/images/shapes/shape-asscher.webp",
-    stockImage:
-      "https://images.unsplash.com/photo-1750767323880-d41653e39552?auto=format&fit=crop&w=400&q=85",
-    alt: "Asscher octagonal step-cut diamond",
+    width: 400,
+    height: 400,
+    alt: "Asscher octagonal square step-cut diamond with concentric Art Deco windmills",
   },
   {
     id: "Heart",
+    slug: "heart",
     label: "Heart",
     queryShape: "Heart",
     facetNote: "Symmetrical · Bespoke",
     localImage: "/images/shapes/shape-heart.webp",
-    stockImage:
-      "https://images.unsplash.com/photo-1721919850259-2a15f09caeb2?auto=format&fit=crop&w=400&q=85",
-    alt: "Heart brilliant-cut diamond",
+    width: 400,
+    height: 400,
+    alt: "Heart brilliant-cut diamond with defined cleft and curved lobes",
   },
 ] as const;
 
 export const CANONICAL_SHAPE_IDS: string[] = DIAMOND_SHAPES.map((s) => s.id);
+
+export function findCanonicalShape(shapeOrSlug: string | null | undefined) {
+  if (!shapeOrSlug) return undefined;
+  const norm = shapeOrSlug.trim().toLowerCase().replace(/-cut$/, "");
+  return DIAMOND_SHAPES.find(
+    (s) => s.id.toLowerCase() === norm || s.slug.toLowerCase() === norm
+  );
+}

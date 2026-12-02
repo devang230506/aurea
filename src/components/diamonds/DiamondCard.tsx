@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { Diamond } from "@/lib/data";
+import { getImage } from "@/lib/images";
 import { formatPrice, badgeClass, cn, type CurrencyCode } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { Eye } from "lucide-react";
@@ -25,6 +26,13 @@ export function DiamondCard({
       ? Math.round(((diamond.compareAt - diamond.price) / diamond.compareAt) * 100)
       : 0;
 
+  const resolved = getImage({
+    id: diamond.id,
+    shape: diamond.shape,
+    image: diamond.image,
+    alt: `${diamond.carat.toFixed(2)} Carat ${diamond.shape} ${diamond.type} Diamond`,
+  });
+
   return (
     <article
       className={cn(
@@ -40,8 +48,8 @@ export function DiamondCard({
         className="aspect-[4/3] relative bg-theme-emerald overflow-hidden cursor-pointer"
       >
         <Image
-          src={diamond.image}
-          alt={`${diamond.carat.toFixed(2)} Carat ${diamond.shape} ${diamond.type} Diamond`}
+          src={resolved.src}
+          alt={resolved.alt}
           fill
           loading="lazy"
           sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 31vw"

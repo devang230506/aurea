@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { GIFTING_CATEGORIES, GIFTING_PRICE_PILLS } from "@/lib/emerald-content";
 import { MILESTONE_OCCASIONS_FALLBACK } from "@/lib/homepage-sections";
+import { getImage } from "@/lib/images";
 import { Reveal } from "@/components/motion/Reveal";
 import { TiltCard } from "@/components/motion/TiltCard";
 import { EditorialSectionHeader } from "@/components/ui/SignatureElements";
@@ -14,20 +15,26 @@ const MIN_ITEMS = 3;
 export function GiftingSection({ sectionNumber = "05" }: { sectionNumber?: string }) {
   const items =
     GIFTING_CATEGORIES.length >= MIN_ITEMS
-      ? GIFTING_CATEGORIES.map((g) => ({
-          title: g.title,
-          desc: g.desc,
-          href: g.href,
-          image: g.image,
-          alt: `${g.title} — ${g.desc}`,
-        }))
-      : MILESTONE_OCCASIONS_FALLBACK.map((m) => ({
-          title: m.title,
-          desc: m.desc,
-          href: m.href,
-          image: m.image,
-          alt: m.alt,
-        }));
+      ? GIFTING_CATEGORIES.map((g) => {
+          const resolved = getImage({ title: g.title, image: g.image, alt: `${g.title} — ${g.desc}` });
+          return {
+            title: g.title,
+            desc: g.desc,
+            href: g.href,
+            image: resolved.src,
+            alt: resolved.alt,
+          };
+        })
+      : MILESTONE_OCCASIONS_FALLBACK.map((m) => {
+          const resolved = getImage({ title: m.title, category: m.category, image: m.image, alt: m.alt });
+          return {
+            title: m.title,
+            desc: m.desc,
+            href: m.href,
+            image: resolved.src,
+            alt: resolved.alt,
+          };
+        });
 
   if (items.length < MIN_ITEMS) {
     return null;

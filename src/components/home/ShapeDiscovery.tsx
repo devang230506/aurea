@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { LOOSE_STONE_SHAPES } from "@/lib/emerald-content";
+import { getImage } from "@/lib/images";
 import { Reveal } from "@/components/motion/Reveal";
 import { EditorialSectionHeader } from "@/components/ui/SignatureElements";
 import { cn } from "@/lib/utils";
@@ -97,6 +98,7 @@ function ShapeTile({
   onFocusShape: () => void;
 }) {
   const [imgFailed, setImgFailed] = useState(false);
+  const resolved = getImage({ shape: shape.id, title: shape.label, alt: shape.alt });
 
   return (
     <Link
@@ -116,8 +118,8 @@ function ShapeTile({
           <DiamondCutSvg shape={shape.id} />
         ) : (
           <Image
-            src={shape.stockImage}
-            alt={shape.alt}
+            src={resolved.src}
+            alt={resolved.alt}
             width={96}
             height={96}
             loading="lazy"

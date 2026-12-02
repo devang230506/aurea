@@ -62,7 +62,7 @@ function StyleCard({
         <div className="relative aspect-square overflow-hidden bg-theme-elevated">
           <Image
             src={item.image}
-            alt={item.name}
+            alt={item.alt || item.name}
             fill
             loading="lazy"
             sizes="(max-width: 640px) 80vw, (max-width: 1024px) 33vw, 25vw"

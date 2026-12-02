@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CATEGORY_PHOTO_TILES } from "@/lib/emerald-content";
 import { CURATED_SILHOUETTES_FALLBACK } from "@/lib/homepage-sections";
+import { getImage } from "@/lib/images";
 import { Reveal } from "@/components/motion/Reveal";
 import { TiltCard } from "@/components/motion/TiltCard";
 import { EditorialSectionHeader } from "@/components/ui/SignatureElements";
@@ -15,18 +16,24 @@ const MIN_ITEMS = 4;
 export function CategoryPhotoGrid({ sectionNumber = "01" }: { sectionNumber?: string }) {
   const tiles =
     CATEGORY_PHOTO_TILES.length >= MIN_ITEMS
-      ? CATEGORY_PHOTO_TILES.map((c) => ({
-          title: c.title,
-          href: c.href,
-          image: c.image,
-          alt: `${c.title} fine diamond jewellery`,
-        }))
-      : CURATED_SILHOUETTES_FALLBACK.map((c) => ({
-          title: c.title,
-          href: c.href,
-          image: c.image,
-          alt: c.alt,
-        }));
+      ? CATEGORY_PHOTO_TILES.map((c) => {
+          const resolved = getImage({ title: c.title, category: c.title, image: c.image });
+          return {
+            title: c.title,
+            href: c.href,
+            image: resolved.src,
+            alt: resolved.alt,
+          };
+        })
+      : CURATED_SILHOUETTES_FALLBACK.map((c) => {
+          const resolved = getImage({ title: c.title, shape: c.shape, image: c.image, alt: c.alt });
+          return {
+            title: c.title,
+            href: c.href,
+            image: resolved.src,
+            alt: resolved.alt,
+          };
+        });
 
   if (tiles.length < MIN_ITEMS) {
     return null;
