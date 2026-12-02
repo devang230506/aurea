@@ -1,5 +1,55 @@
 # AUREA Storefront — Full Production Audit (`AUDIT.md`)
 
+## Part 1 · Ring Design Lab ("Choose your setting") Baseline Audit (`feat/builder-v2`)
+
+**Feature Flag:** `/design-lab?builder=v2` (preserves v1 configurator untouched at `/design-lab`)  
+**Color Ratio Extracted (`src/app/globals.css`):** Warm Ivory `--theme-bg: #f7f4ee` & `#ffffff` cards (~65–70%), Deep Emerald `--theme-emerald: #0b2e26` & Charcoal-Ink `#0e1a17` (~28–30%), Champagne Gold accent `--theme-accent: #c9aa6b` & dark accessible text `--theme-accent-text: #73551d` (<= 8%).
+
+### Phase 0 Measured Baseline (`/design-lab` @ `http://localhost:3001`)
+
+| Viewport | FCP | CLS | Overflow X | JS Payload | Total Transfer | Interactive Rotate FPS (SwiftShader) | Console Errors |
+|---|---|---|---|---|---|---|---|
+| `375px` (Mobile) | `456 ms` | `0.000` | `false` | `451 KB` | `616 KB` | — | `0` |
+| `768px` (Tablet) | `168 ms` | `0.000` | `false` | `426 KB` | `23 KB` (cached) | — | `0` |
+| `1024px` (Small Desktop) | `188 ms` | `0.000` | `false` | `426 KB` | `31 KB` (cached) | — | `0` |
+| `1440px` (Desktop) | `212 ms` | `0.000` | `false` | `426 KB` | `23 KB` (cached) | `24 fps` | `0` |
+
+### Ranked Design Lab Findings (`P0` / `P1` / `P2`)
+
+1. **P0-DL1 · Conflicting / Truncated Metal Controls (`ProductViewer3D.tsx:641-661` vs `DesignLabWorkspace.tsx:528-573`)**
+   - **Evidence:** Viewer `"Material"` mode slices `METAL_GRADES.slice(0, 3)` (`Silver`, `10K`, `14K`), omits `18K` & `Platinum`, and conflicts with `DEFAULT_DESIGN_CONFIG` (`18K Yellow`) on initial load (`knownBugChecks.viewerMaterialGrades: ["Silver", "10K", "14K"]`).
+   - **Fix:** Remove duplicate Material controls inside Design Lab mode (`hideMaterialControls`), drive all metal/side-diamond/head rules from one unified `BuilderV2State` synced via `?head=...&metal=...&side=...` URL query parameters.
+
+2. **P0-DL2 · "Setting + Diamond $2,257" Displayed Before Diamond Selection (`DesignLabWorkspace.tsx:58, 865-870`)**
+   - **Evidence:** `dl-before-375.png` & `dl-before-1440.png` show `Setting Only $1,017` AND `Setting + Diamond $2,257` on Step 1 because `DEFAULT_DESIGN_CONFIG.diamond.stockId` pre-binds `D001`.
+   - **Fix:** Keep diamond selection unattached initially in `?builder=v2` (`diamondId: null` until explicitly picked on Step 2), showing `"Setting from $..."` and `"Your diamond is chosen next"` until Step 2 diamond choice.
+
+3. **P0-DL3 · 3D Metals Render Dark-Green/Near-Black, Gem Lacks Specular Sparkle, Halo/Prongs Clipping (`ModularParts3D.tsx`, `ProductViewer3DScene.tsx`)**
+   - **Evidence:** `dl-before-1440.png` shows `metalness: 1` prongs reflecting empty black gaps between 4 small `<Lightformer>` panels (rendering dark green `#14503f`/black shadows), unseated halo ring gap, matte white crown, and bottom shank cropped behind the sticky price bar.
+   - **Fix:** Wrap `<Environment>` in a bright softbox studio dome so every metallic normal reflects warm specular light; align prongs/halo/gem girdle mathematically in `ModularParts3D.tsx`; calibrate `CAMERA_PRESETS` & canvas sizing cleanly above the sticky bar; disable overlapping floating hotspots during builder focus mode.
+
+4. **P0-DL4 · Overlays Colliding with Model & Chrome on `375px` (`dl-before-375.png`)**
+   - **Evidence:** `"Drag to spin · Pinch to zoom"` pill sits directly over the crown, `"HIDDEN HALO · 18K YELLOW"` overlaps the shank, and the bottom sticky price bar slices through the zoom/reset toolbar.
+   - **Fix:** Pin compact mobile 3D viewport (`~45vh`) at top under Focus header + step bar, move controls into dedicated non-overlapping frames below the model, and lift bottom toolbar clearance cleanly above the sticky CTA bar with safe-area inset padding.
+
+5. **P1-DL1 · Invalid Options Selectable / Poor Progressive Disclosure**
+   - **Evidence:** Platinum & Silver show disabled `Rose`/`Yellow` badges or inconsistent fallback states across separate Head/Band/Side grids; Head/Band/Side options aren't grouped into families, lack price-diff labels (`+$120`), plain-language tooltips, or quick tags (`Most secure`, `Most sparkle`).
+   - **Fix:** Build 3-step Focus Flow (`1 Setting`, `2 Diamond`, `3 Review`), slim focus header on `?builder=v2`, 3-section accordion (`Style`, `Metal`, `Side diamonds`), merged metal swatches with live deltas, side-diamond swatches + Lab vs Natural explainer, Reset/Undo history stack, and `?`/`Not sure?` help drawer.
+
+6. **P1-DL2 · Fake Dispatch Urgency Timer & Ctrl/Cmd Wheel Text (`emerald-content.ts:28`, `ProductViewer3D.tsx:613`)**
+   - **Evidence:** `dl-baseline.json` confirmed `showsFakeUrgency: true` (`"Order within 4h 20m for dispatch this week"`) and `showsCtrlHint: true` (`"Hold Ctrl/Cmd + wheel to zoom"`).
+   - **Fix:** Replace fake timer with genuine business-hours/lead-time `Ships by` calculation and replace Ctrl/Cmd-only hint with accessible click-to-zoom toggle + visible +/- buttons & arrow-key support.
+
+7. **P2-DL1 · SEO JSON-LD, Accessibility Radio Navigation & Analytics Telemetry**
+   - **Evidence:** `/design-lab` has `jsonLd: 1` (Organization only, missing Setting `Product`/`Offer` schema & configurator analytics events).
+   - **Fix:** Emit `Product` JSON-LD for configured setting, arrow-key radio navigation with text-labeled swatches, `aria-live="polite"` price delta announcements, GST (`3%` India INR) & monthly EMI estimate inside Breakdown drawer, and privacy-respecting telemetry hooks (`trackBuilderEvent`).
+
+---
+
+## Part 2 · Storefront Audit Archive (`audit/production-pass`)
+
+# AUREA Storefront — Full Production Audit (`AUDIT.md`)
+
 **Branch:** `audit/production-pass`  
 **Audit Date:** 2026-12-02  
 **Stack Detected:** `next@14.2.5` (App Router), `react@18.3.1`, `tailwindcss@3.4.3` (`tailwind.config.ts` + CSS custom properties in `src/app/globals.css`), `three@0.187.0` + `@react-three/fiber@8.18.0` + `@react-three/drei@9.122.0`, `zustand@4.5.2`, `lucide-react@0.378.0`, `typescript@5.4.5`  
