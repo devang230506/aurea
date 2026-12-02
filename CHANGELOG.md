@@ -28,3 +28,22 @@
 - Replaced remaining active raw `<img>` elements with `next/image` (`DiamondCard.tsx`, `DiamondGrid.tsx`, `DiamondModal.tsx`, `LoaderOverlay.tsx`), removed blur badge on `DiamondCard.tsx`, and replaced raw emojis with `lucide-react` SVGs.
 - Documented image licenses and client photo intake paths in [`IMAGE_CREDITS.md`](file:///Users/user/Desktop/code/aurea/IMAGE_CREDITS.md).
 - Added `@supports (animation-timeline: view())` `.scroll-reveal-css` progressive enhancement in [`globals.css`](file:///Users/user/Desktop/code/aurea/src/app/globals.css) and [`Reveal.tsx`](file:///Users/user/Desktop/code/aurea/src/components/motion/Reveal.tsx).
+
+---
+
+## Ring Builder v2 Upgrade (`feat/builder-v2`, behind `?builder=v2`)
+
+### 6. Baseline Audit & Single Source of Truth (`docs(audit)`, `feat(builder-v2)`)
+- Documented Phase 0 Ring Design Lab baseline findings (`P0-DL1`..`P2-DL1`, viewports `375/768/1024/1440px`) in [`AUDIT.md`](file:///Users/user/Desktop/code/aurea/AUDIT.md).
+- Created [`src/lib/design-lab/builder-v2.ts`](file:///Users/user/Desktop/code/aurea/src/lib/design-lab/builder-v2.ts) with valid-only `UNIFIED_METAL_OPTIONS` (preventing invalid Platinum/Silver finish combinations), grouped `HEAD_FAMILIES` & `HEAD_OPTIONS`, `SIDE_COLOR_SWATCHES`, URL query encode/decode (`?builder=v2&head=...&metal=...&side=...`), pure pre/post-diamond pricing (`Setting from` + INR 3% GST + EMI + honest `Ships by`), `computeOptionDeltaUsd`, and `trackBuilderEvent`.
+- Added unit tests in [`tests/builder-v2.test.mjs`](file:///Users/user/Desktop/code/aurea/tests/builder-v2.test.mjs).
+
+### 7. Studio 3D Lighting, PBR Materials & Prompt Hygiene (`fix(design-lab,3d)`)
+- Added warm-white studio softbox dome inside [`ProductViewer3DScene.tsx`](file:///Users/user/Desktop/code/aurea/src/components/product-viewer-3d/ProductViewer3DScene.tsx) and fixed Step 2/3 camera framing presets.
+- Upgraded diamond faceting, prong sphere tips, halo radial struts, and fixed `torusGeometry` XY->XZ halo scale matrix in [`ModularParts3D.tsx`](file:///Users/user/Desktop/code/aurea/src/components/design-lab/ModularParts3D.tsx).
+- Replaced fake urgency timer copy in [`emerald-content.ts`](file:///Users/user/Desktop/code/aurea/src/lib/emerald-content.ts) and updated interaction hints in [`ProductViewer3D.tsx`](file:///Users/user/Desktop/code/aurea/src/components/product-viewer-3d/ProductViewer3D.tsx).
+
+### 8. Guided Builder v2 Workspace & Focus Header (`feat(builder-v2)`)
+- Added slim Focus Studio mode to [`Header.tsx`](file:///Users/user/Desktop/code/aurea/src/components/layout/Header.tsx) on `/design-lab?builder=v2`.
+- Upgraded [`SelectionBreakdownDrawer.tsx`](file:///Users/user/Desktop/code/aurea/src/components/design-lab/SelectionBreakdownDrawer.tsx) with currency formatting, INR 3% GST, EMI, and per-row `Edit` jump links.
+- Built [`BuilderV2HelpDrawer.tsx`](file:///Users/user/Desktop/code/aurea/src/components/design-lab/BuilderV2HelpDrawer.tsx) and [`DesignLabV2Workspace.tsx`](file:///Users/user/Desktop/code/aurea/src/components/design-lab/DesignLabV2Workspace.tsx) behind `?builder=v2` in [`src/app/(root)/design-lab/page.tsx`](file:///Users/user/Desktop/code/aurea/src/app/(root)/design-lab/page.tsx) (legacy builder preserved untouched).

@@ -198,12 +198,12 @@ export function Header() {
                     window.dispatchEvent(new CustomEvent("aurea-builder-v2-goto-step", { detail: s.id }))
                   }
                   className={cn(
-                    "min-h-[36px] px-3 rounded-pill font-medium transition-colors cursor-pointer",
+                    "min-h-[36px] px-3 rounded-pill font-medium cursor-pointer",
                     focusStep === s.id
                       ? "bg-theme-emerald text-theme-emerald-fg"
                       : s.id < focusStep
                       ? "text-theme-accent-text hover:bg-theme-elevated"
-                      : "text-theme-muted cursor-default"
+                      : "text-theme-soft cursor-default"
                   )}
                 >
                   {s.label}

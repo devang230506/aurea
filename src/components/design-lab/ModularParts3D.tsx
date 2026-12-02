@@ -326,7 +326,7 @@ function HeadPart({
   return (
     <group ref={swapRef} name="head_seat">
       {/* Gallery Seat Collar */}
-      <mesh position={[0, 0.05, 0]} scale={[rx * 1.42, 1, rz * 1.42]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+      <mesh position={[0, 0.05, 0]} scale={[rx * 1.42, rz * 1.42, 1]} rotation={[Math.PI / 2, 0, 0]} castShadow>
         <torusGeometry args={[0.52, 0.046, 16, 36]} />
         <meshStandardMaterial {...metalMatProps} />
       </mesh>
@@ -369,14 +369,14 @@ function HeadPart({
       )}
 
       {isHalo && (
-        <mesh position={[0, height * 0.6, 0]} scale={[rx * 1.16, 1, rz * 1.16]} rotation={[Math.PI / 2, 0, 0]}>
+        <mesh position={[0, height * 0.6, 0]} scale={[rx * 1.16, rz * 1.16, 1]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[1.0, 0.042, 16, 48]} />
           <meshStandardMaterial {...metalMatProps} />
         </mesh>
       )}
 
       {isHiddenHalo && (
-        <mesh position={[0, height * 0.41, 0]} scale={[rx * 0.96, 1, rz * 0.96]} rotation={[Math.PI / 2, 0, 0]}>
+        <mesh position={[0, height * 0.41, 0]} scale={[rx * 0.96, rz * 0.96, 1]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[1.0, 0.026, 12, 40]} />
           <meshStandardMaterial {...metalMatProps} />
         </mesh>

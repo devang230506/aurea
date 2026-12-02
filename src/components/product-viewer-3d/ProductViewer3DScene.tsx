@@ -100,11 +100,11 @@ function DemandController({
     }
 
     if (activeDesignStep === 2) {
-      desiredPos.current = [1.85, 1.95, 2.1];
-      desiredTarget.current = [0, 0.72, 0];
+      desiredPos.current = [2.15, 2.1, 2.45];
+      desiredTarget.current = [0, 0.52, 0];
     } else if (activeDesignStep === 3) {
-      desiredPos.current = [2.6, 0.9, 2.7];
-      desiredTarget.current = [0, -0.05, 0];
+      desiredPos.current = [2.75, 1.75, 3.2];
+      desiredTarget.current = [0, 0.24, 0];
     } else {
       const p = CAMERA_PRESETS[viewPreset] ?? CAMERA_PRESETS.Profile;
       desiredPos.current = p.pos;

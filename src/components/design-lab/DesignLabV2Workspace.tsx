@@ -629,8 +629,8 @@ export function DesignLabV2Workspace({ initialDiamond }: DesignLabV2WorkspacePro
                                             <HeadThumbSvg style={head.id} />
                                           </div>
                                           <div className="min-w-0 flex-1">
-                                            <div className="flex items-center justify-between gap-1.5">
-                                              <span className="text-xs font-semibold text-theme-text truncate">
+                                            <div className="flex items-start justify-between gap-1.5">
+                                              <span className="text-xs font-semibold text-theme-text leading-tight">
                                                 {head.id}
                                               </span>
                                               {deltaUsd !== 0 && !selected && compat.compatible && (

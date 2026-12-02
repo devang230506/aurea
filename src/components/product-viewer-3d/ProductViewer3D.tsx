@@ -382,7 +382,7 @@ export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3D
           {/* LCP Poster First + Smooth Opacity Crossfade */}
           <div
             className={cn(
-              "absolute inset-0 transition-opacity duration-500",
+              "absolute inset-0 transition-opacity duration-200",
               showWebGL && sceneReady ? "opacity-0 pointer-events-none" : "opacity-100"
             )}
           >
@@ -501,9 +501,9 @@ export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3D
             </div>
           )}
 
-          {/* First-View Hint Badge (positioned bottom-left away from ring crown, fades out permanently after first interaction) */}
+          {/* First-View Hint Badge (positioned above zoom bar on small screens, bottom-left on larger screens) */}
           {showWebGL && sceneReady && !hasInteracted && (
-            <div className="pointer-events-none absolute bottom-3 left-3 z-20 max-w-[65%]">
+            <div className="pointer-events-none absolute bottom-16 left-3 sm:bottom-3 z-20 max-w-[85%] sm:max-w-[58%]">
               <span className="inline-flex items-center gap-1.5 rounded-pill bg-theme-emerald/90 border border-theme-accent/45 px-3 py-1.5 text-[11px] font-medium text-theme-champagne-soft shadow-emerald">
                 <Hand className="w-3.5 h-3.5 text-theme-accent shrink-0" aria-hidden="true" />
                 {isCoarsePointer ? "Drag to rotate · Pinch to zoom" : "Click to enable scroll zoom · Drag to spin"}
