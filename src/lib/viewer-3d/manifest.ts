@@ -13,8 +13,8 @@ export const VIEWER_PRODUCT_MANIFEST: Record<string, ProductViewerManifestEntry>
     frames: RING_FRAMES,
     hotspots: [
       { id: "crown", label: "Signature Claw Prongs", position: [0, 0.88, 0.28] },
-      { id: "gallery", label: "Cathedral Hidden Halo", position: [0.32, 0.56, 0.16] },
-      { id: "shank", label: "Recycled 18K Comfort Band", position: [0.92, -0.35, 0] },
+      { id: "gallery", label: "Cathedral Hidden Halo", position: [0.24, 0.56, 0.16] },
+      { id: "shank", label: "Recycled 18K Comfort Band", position: [0.46, -0.35, 0] },
     ],
   },
   "oval-cathedral": {

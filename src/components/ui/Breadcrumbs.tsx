@@ -13,7 +13,7 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
         <li>
           <Link
             href="/"
-            className="min-h-[36px] inline-flex items-center hover:text-theme-accent-text transition-colors"
+            className="min-h-[44px] inline-flex items-center px-1.5 -ml-1.5 hover:text-theme-accent-text transition-colors"
           >
             Home
           </Link>
@@ -24,12 +24,12 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
             {item.href ? (
               <Link
                 href={item.href}
-                className="min-h-[36px] inline-flex items-center hover:text-theme-accent-text transition-colors"
+                className="min-h-[44px] inline-flex items-center px-1 hover:text-theme-accent-text transition-colors"
               >
                 {item.label}
               </Link>
             ) : (
-              <span className="font-medium text-theme-text" aria-current="page">
+              <span className="min-h-[44px] inline-flex items-center font-medium text-theme-text" aria-current="page">
                 {item.label}
               </span>
             )}

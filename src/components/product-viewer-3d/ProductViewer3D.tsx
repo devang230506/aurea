@@ -495,9 +495,9 @@ export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3D
 
           {/* First-View Drag-Hint Hand / Label (fades after first interaction) */}
           {showWebGL && sceneReady && !hasInteracted && (
-            <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-20">
-              <span className="inline-flex items-center gap-1.5 rounded-pill bg-theme-emerald/90 border border-theme-accent/45 px-3.5 py-1.5 text-[11px] font-medium text-theme-champagne-soft shadow-emerald">
-                <Hand className="w-3.5 h-3.5 text-theme-accent" aria-hidden="true" />
+            <div className="pointer-events-none absolute top-16 sm:top-4 left-1/2 -translate-x-1/2 z-20 max-w-[90vw]">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill bg-theme-emerald/90 border border-theme-accent/45 px-3.5 py-1.5 text-[11px] font-medium text-theme-champagne-soft shadow-emerald">
+                <Hand className="w-3.5 h-3.5 text-theme-accent shrink-0" aria-hidden="true" />
                 {isCoarsePointer ? "Drag to spin · Pinch to zoom" : "Drag 360° · Double-click gem"}
               </span>
             </div>
