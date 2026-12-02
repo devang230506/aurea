@@ -21,6 +21,7 @@ interface RevealProps {
   delay?: number;
   className?: string;
   immediate?: boolean;
+  as?: "div" | "span";
 }
 
 const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -70,6 +71,7 @@ export function Reveal({
   delay = 0,
   className,
   immediate = false,
+  as,
 }: RevealProps) {
   const { ref, isInView } = useRevealOnScroll<HTMLDivElement>();
   const active = immediate || isInView;
@@ -78,6 +80,25 @@ export function Reveal({
     return (
       <span ref={ref} className={cn("inline-block opacity-100", className)}>
         <ScrambleText text={children} active={active} />
+      </span>
+    );
+  }
+
+  const useInline =
+    as === "span" || variant === "word-blur" || variant === "char-stagger";
+
+  if (useInline) {
+    return (
+      <span
+        ref={ref as React.RefObject<HTMLSpanElement>}
+        style={delay > 0 ? { transitionDelay: `${Math.min(delay, 180)}ms` } : undefined}
+        className={cn(
+          "inline-block opacity-100 transition-transform duration-300 ease-out",
+          !immediate && "scroll-reveal-css",
+          className
+        )}
+      >
+        {children}
       </span>
     );
   }

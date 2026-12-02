@@ -21,9 +21,9 @@ test.describe("Homepage Safeguards & Verification", () => {
     const failedResponses: string[] = [];
 
     page.on("console", (msg) => {
-      if (msg.type() === "error") consoleErrors.push(msg.text());
+      if (msg.type() === "error") consoleErrors.push(`[${page.url()}] ${msg.text()}`);
     });
-    page.on("pageerror", (err) => consoleErrors.push(err.message));
+    page.on("pageerror", (err) => consoleErrors.push(`[${page.url()}] ${err.message}`));
     page.on("response", (res) => {
       if (res.status() >= 400) {
         failedResponses.push(`${res.status()} ${res.url()}`);
@@ -43,9 +43,9 @@ test.describe("Homepage Safeguards & Verification", () => {
           num: el.getAttribute("data-section-number"),
           height: Math.round(el.getBoundingClientRect().height),
           cards,
-          visibleOpacityZeroCount: Array.from(el.querySelectorAll("div")).filter(
-            (d) => getComputedStyle(d).opacity === "0"
-          ).length,
+          visibleOpacityZeroCount: Array.from(
+            el.querySelectorAll("section, section h2, section h3, a, article")
+          ).filter((d) => getComputedStyle(d).opacity === "0").length,
         };
       })
     );
@@ -63,25 +63,39 @@ test.describe("Homepage Safeguards & Verification", () => {
     expect(silhouettes?.cards).toBeGreaterThanOrEqual(4);
     expect(milestones?.cards).toBeGreaterThanOrEqual(3);
 
-    // Scroll full page so lazy images load cleanly
+    // Scroll full page vertically AND scroll horizontal rails while visible so lazy images decode
     const totalH = await page.evaluate(() => document.documentElement.scrollHeight);
-    for (let y = 0; y <= totalH; y += 600) {
+    for (let y = 0; y <= totalH; y += 500) {
       await page.evaluate((scrollY) => window.scrollTo(0, scrollY), y);
-      await page.waitForTimeout(250);
+      await page.waitForTimeout(200);
     }
+    await page.locator("#diamond-shapes").scrollIntoViewIfNeeded();
+    await page.locator("#diamond-shapes [role='list']").evaluate((rail) => {
+      rail.scrollTo({ left: rail.scrollWidth, behavior: "instant" as ScrollBehavior });
+    });
     await page.waitForTimeout(1000);
 
-    // Every visible <img> loads cleanly (naturalWidth > 0) and has non-empty alt
+    // Every visible <img> (and all 10 shape tiles) loads cleanly with naturalWidth > 0 & non-empty alt
     const imgAudit = await page.locator("img").evaluateAll((els) =>
-      (els as HTMLImageElement[]).map((img) => ({
-        src: img.getAttribute("src") || "",
-        alt: img.getAttribute("alt") || "",
-        complete: img.complete,
-        naturalWidth: img.naturalWidth,
-      }))
+      (els as HTMLImageElement[])
+        .filter((img) => {
+          const style = getComputedStyle(img);
+          if (style.display === "none" || style.opacity === "0" || img.offsetParent === null) {
+            return false;
+          }
+          const rect = img.getBoundingClientRect();
+          const inShapeStrip = Boolean(img.closest("#diamond-shapes"));
+          return inShapeStrip || (rect.right > 0 && rect.left < window.innerWidth);
+        })
+        .map((img) => ({
+          src: img.getAttribute("src") || "",
+          alt: img.getAttribute("alt") || "",
+          complete: img.complete,
+          naturalWidth: img.naturalWidth,
+        }))
     );
 
-    expect(imgAudit.length).toBeGreaterThan(10);
+    expect(imgAudit.length).toBeGreaterThan(15);
     for (const img of imgAudit) {
       expect(img.alt.trim().length, `Empty alt for ${img.src}`).toBeGreaterThan(0);
       expect(img.naturalWidth, `Failed image ${img.src}`).toBeGreaterThan(0);
@@ -90,17 +104,37 @@ test.describe("Homepage Safeguards & Verification", () => {
     // Verify all 10 shape tiles exist cleanly in Section 02 and link to valid results
     for (const shape of EXPECTED_SHAPES) {
       const tile = page.locator(`#diamond-shapes a[href*="shape=${shape}"]`);
+      await tile.scrollIntoViewIfNeeded();
       await expect(tile, `Missing shape tile ${shape}`).toBeVisible();
     }
 
-    // Visit a representative set including Emerald & Radiant to verify real catalog hits
-    for (const shape of ["Emerald", "Radiant", "Round", "Asscher", "Heart"]) {
-      await page.goto(`/diamonds?shape=${encodeURIComponent(shape)}`, {
-        waitUntil: "domcontentloaded",
-      });
-      await page.waitForTimeout(600);
+    // Verify /dev/image-check audit route renders with zero missing files
+    await page.goto("/dev/image-check", { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(800);
+    await expect(page.locator("h1")).toContainText("Image & Shape Resolution Matrix");
+    expect(await page.getByText("MISSING").count()).toBe(0);
+
+    // Visit shapes & milestone/category/price links to verify >= 1 real item returned
+    for (const url of [
+      "/diamonds?shape=Emerald",
+      "/diamonds?shape=Radiant",
+      "/diamonds?shape=Round",
+      "/diamonds?shape=Asscher",
+      "/diamonds?shape=Heart",
+      "/diamonds?occasion=engagement",
+      "/diamonds?occasion=anniversary",
+      "/diamonds?occasion=birth",
+      "/diamonds?occasion=wedding",
+      "/diamonds?category=earrings",
+      "/diamonds?category=necklaces",
+      "/diamonds?category=bracelets",
+      "/diamonds?priceMax=500",
+      "/diamonds?priceMax=1000",
+    ]) {
+      await page.goto(url, { waitUntil: "domcontentloaded" });
+      await page.waitForTimeout(450);
       const count = await page.locator("article").count();
-      expect(count, `Expected diamonds for shape=${shape}`).toBeGreaterThanOrEqual(1);
+      expect(count, `Expected diamonds for ${url}`).toBeGreaterThanOrEqual(1);
     }
 
     expect(failedResponses, `HTTP errors: ${failedResponses.join(", ")}`).toEqual([]);

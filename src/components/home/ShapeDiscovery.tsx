@@ -122,7 +122,7 @@ function ShapeTile({
             alt={resolved.alt}
             width={96}
             height={96}
-            loading="lazy"
+            loading="eager"
             sizes="96px"
             onError={() => setImgFailed(true)}
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"

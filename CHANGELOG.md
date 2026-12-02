@@ -47,3 +47,32 @@
 - Added slim Focus Studio mode to [`Header.tsx`](file:///Users/user/Desktop/code/aurea/src/components/layout/Header.tsx) on `/design-lab?builder=v2`.
 - Upgraded [`SelectionBreakdownDrawer.tsx`](file:///Users/user/Desktop/code/aurea/src/components/design-lab/SelectionBreakdownDrawer.tsx) with currency formatting, INR 3% GST, EMI, and per-row `Edit` jump links.
 - Built [`BuilderV2HelpDrawer.tsx`](file:///Users/user/Desktop/code/aurea/src/components/design-lab/BuilderV2HelpDrawer.tsx) and [`DesignLabV2Workspace.tsx`](file:///Users/user/Desktop/code/aurea/src/components/design-lab/DesignLabV2Workspace.tsx) behind `?builder=v2` in [`src/app/(root)/design-lab/page.tsx`](file:///Users/user/Desktop/code/aurea/src/app/(root)/design-lab/page.tsx) (legacy builder preserved untouched).
+
+---
+
+## Homepage Sections & Permanent Image Resolution (`fix/homepage-sections-images`)
+
+### 9. Phase 0 Diagnosis (`a12fd8f` · `docs(audit): document Phase 0 homepage empty sections and image resolution root causes`)
+- Documented Chrome CDP baseline across `375/768/1024/1440px` + JS-disabled view and exact root causes in [`AUDIT.md`](file:///Users/user/Desktop/code/aurea/AUDIT.md):
+  - `CategoryPhotoGrid` (`01`) and `GiftingSection` (`05`) trapped at `opacity: 0` due to `Reveal` `diamond-mask` `0×0` clip-path blocking Chromium `IntersectionObserver`, plus blocking `BrandedLoader` overlay without JS.
+  - Missing `/public/images/shapes/shape-*.webp` files causing `ShapeDiscovery` fallback SVGs + offline `/_next/image` 500s; `Emerald` cut using a green gemstone photo; `D009` Radiant mapped to `Emerald`; `POPULAR_STYLES` cycling mismatched category photos.
+
+### 10. Phase 1 Sections, Registry & Continuous Numbering (`1dcf208` · `fix(sections): add typed section registry, continuous numbering, ErrorBoundary, and visible-by-default reveals`)
+- Created [`src/lib/homepage-sections.ts`](file:///Users/user/Desktop/code/aurea/src/lib/homepage-sections.ts) (`HOMEPAGE_SECTION_REGISTRY`, `resolveHomepageSections`, `CURATED_SILHOUETTES_FALLBACK`, `MILESTONE_OCCASIONS_FALLBACK`) and [`HomepageSectionBoundary.tsx`](file:///Users/user/Desktop/code/aurea/src/components/home/HomepageSectionBoundary.tsx) with loading skeletons and fallback exclusion rules.
+- Removed blocking SSR `BrandedLoader` curtain, removed initial `opacity-0` / `0×0` clip-path trapping in [`Reveal.tsx`](file:///Users/user/Desktop/code/aurea/src/components/motion/Reveal.tsx) & [`globals.css`](file:///Users/user/Desktop/code/aurea/src/app/globals.css) (making CSS view-timeline motion optional and disabled for `prefers-reduced-motion`).
+- Wired `?category=`, `?occasion=`, and `?priceMax=` filters in [`DiamondsClient.tsx`](file:///Users/user/Desktop/code/aurea/src/app/(root)/diamonds/DiamondsClient.tsx) and aligned all category & milestone CTAs to return real inventory.
+
+### 11. Phase 2 Unified Shapes, Local WebP Cut Plates & `getImage(item)` (`bc331f4` · `fix(images): unify shape registry, local WebP shape assets, getImage(item), and /dev/image-check`)
+- Added [`scripts/generate-shape-webp.mjs`](file:///Users/user/Desktop/code/aurea/scripts/generate-shape-webp.mjs) and generated all 10 `400×400` local studio WebP cut plates (`/public/images/shapes/shape-*.webp`) + `/public/images/placeholders/aurea-studio-placeholder.webp`.
+- Built [`src/lib/images.ts`](file:///Users/user/Desktop/code/aurea/src/lib/images.ts) (`getImage`, `canPublishAdminProduct`, `normalizeSupplierProduct`, `isEligibleForHomepage`) and updated [`src/lib/shapes.ts`](file:///Users/user/Desktop/code/aurea/src/lib/shapes.ts), [`src/lib/data.ts`](file:///Users/user/Desktop/code/aurea/src/lib/data.ts), [`src/lib/home-data.ts`](file:///Users/user/Desktop/code/aurea/src/lib/home-data.ts), [`ShapeDiscovery.tsx`](file:///Users/user/Desktop/code/aurea/src/components/home/ShapeDiscovery.tsx), [`CategoryPhotoGrid.tsx`](file:///Users/user/Desktop/code/aurea/src/components/home/CategoryPhotoGrid.tsx), [`GiftingSection.tsx`](file:///Users/user/Desktop/code/aurea/src/components/home/GiftingSection.tsx), [`PopularStylesSection.tsx`](file:///Users/user/Desktop/code/aurea/src/components/home/PopularStylesSection.tsx), and [`DiamondCard.tsx`](file:///Users/user/Desktop/code/aurea/src/components/diamonds/DiamondCard.tsx).
+- Added dev-only audit page [`src/app/dev/image-check/page.tsx`](file:///Users/user/Desktop/code/aurea/src/app/dev/image-check/page.tsx) and unit tests in [`tests/images-and-sections.test.mjs`](file:///Users/user/Desktop/code/aurea/tests/images-and-sections.test.mjs).
+
+### 12. Phase 3 Minor Homepage Defects (`00d0c9e` · `fix(homepage): enforce below-fold lazy loading, 44px touch targets, keyboard hero spin, showroom CTAs, and mobile scroll padding`)
+- Enforced `loading="lazy"` below the fold, 44px `OfferBanner` copy button, accessible keyboard `Enter`/`Space` hero spin in [`HeroDiamond3D.tsx`](file:///Users/user/Desktop/code/aurea/src/components/home/HeroDiamond3D.tsx), real showroom consultation CTAs (`/contact`), and non-clipping mobile shape rail padding.
+
+### 13. Phase 4 Safeguards (`63987ab` · `chore(safeguards): add build-time image/shape gate, Playwright E2E suite, snapshots config, and CI workflow`)
+- Upgraded [`scripts/qa-images.mjs`](file:///Users/user/Desktop/code/aurea/scripts/qa-images.mjs) as a pre-build gate inside `npm run build`.
+- Added [`playwright.config.ts`](file:///Users/user/Desktop/code/aurea/playwright.config.ts), [`tests/e2e/homepage.spec.ts`](file:///Users/user/Desktop/code/aurea/tests/e2e/homepage.spec.ts), [`lighthouserc.json`](file:///Users/user/Desktop/code/aurea/lighthouserc.json), and [`.github/workflows/ci.yml`](file:///Users/user/Desktop/code/aurea/.github/workflows/ci.yml).
+
+### 14. Phase 5 Hydration Alignment, Verification & Asset Attribution (`fix(verify): align inline Reveal span hydration, eagerly decode shape carousel tiles, commit snapshots, and update IMAGE_CREDITS.md & CHANGELOG.md`)
+- Rendered inline `<span>` in [`Reveal.tsx`](file:///Users/user/Desktop/code/aurea/src/components/motion/Reveal.tsx) for `word-blur`/`char-stagger` (fixing React `#418`/`#422` `<p><div>` hydration warning), enabled eager decoding for horizontal [`ShapeDiscovery.tsx`](file:///Users/user/Desktop/code/aurea/src/components/home/ShapeDiscovery.tsx) tiles, committed `375/768/1440px` Playwright homepage snapshots, and finalized [`IMAGE_CREDITS.md`](file:///Users/user/Desktop/code/aurea/IMAGE_CREDITS.md).
