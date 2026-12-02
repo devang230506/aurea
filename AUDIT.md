@@ -1,5 +1,60 @@
 # AUREA Storefront — Full Production Audit (`AUDIT.md`)
 
+## Part 0 · Homepage Empty Sections & Image Resolution Audit (`fix/homepage-sections-images`)
+
+**Branch:** `fix/homepage-sections-images`  
+**Color Ratio Verified (`src/app/globals.css`):** Ivory canvas `#f7f4ee` & `#ffffff` (~60–65%), Deep Emerald `#0b2e26` / Charcoal Ink `#0e1a17` (~30%), Champagne Gold accent `#c9aa6b` / `#73551d` (≤ 10%).
+
+### Phase 0 Measured Homepage Baseline (`/` @ `http://localhost:3001`, Chrome CDP)
+
+| Viewport | FCP | CLS | Overflow X | HTTP ≥ 400 Failures | Console / Page Errors |
+|---|---|---|---|---|---|
+| `375px` (Mobile) | `492 ms` | `0.000` | `false` | `0` | `0` |
+| `768px` (Tablet) | `292 ms` | `0.000` | `false` | `4` (`/_next/image` HTTP 500) | `0` |
+| `1024px` (Small Desktop) | `228 ms` | `0.000` | `false` | `6` (`/_next/image` HTTP 500) | `0` |
+| `1440px` (Desktop) | `216 ms` | `0.000` | `false` | `0` | `0` |
+| `1440px` (JS Disabled) | — | — | — | — | Entire viewport blocked by `BrandedLoader` (`opacity-0` + `0×0` clip-path in SSR HTML) |
+
+---
+
+### Confirmed Root Causes
+
+#### 1. Empty Sections — `"01 Curated Silhouettes"` (`#shop-by-category`) & `"05 Milestone Jewellery"` (`#gifting`)
+- **Evidence (`hp-before-sec01.png`, `hp-before-sec05.png`, `hp-before-nojs-1440.png`, `hp-baseline.json`):**
+  - `CategoryPhotoGrid.tsx:45-83` (`01`) rendered an `1150px` tall container where **all 8 category cards (16 DOM reveal/inner nodes)** remained invisible even after scrolling through the entire document (`hiddenRevealNodesAfterScroll: 16`).
+  - `GiftingSection.tsx:19-78` (`05`) rendered a `783px` tall container where the header `<Reveal variant="line-mask">` and **all 4 milestone cards (8 DOM reveal/inner nodes)** remained invisible (`hiddenRevealNodesAfterScroll: 8`).
+  - `PopularStylesSection.tsx` (`03`: `75` hidden nodes), `RingStylesSection.tsx` (`04`: `6`), `ShowroomSection.tsx` (`07`: `2`), `BrandMissionSection.tsx` (`09`: `1` at `opacity: 0.28`), and `SocialProofSection.tsx` (`10`: `11`) showed identical trapped reveal states.
+- **Root Cause (a — `0×0` Clip-Path Breaks IntersectionObserver + Blocking Splash Screen):**
+  - `src/components/motion/Reveal.tsx:158-161` initializes `variant="diamond-mask"` with Tailwind `opacity-0 [clip-path:polygon(50%_50%,50%_50%,50%_50%,50%_50%)]`.
+  - In Chromium/Blink, `IntersectionObserver` (`src/lib/hooks/useRevealOnScroll.ts:24-35`) tests intersection against the element's painted/clipped rect; a `0×0` point clip-path prevents `isIntersecting` from firing cleanly on scroll, trapping every card at `opacity: 0`.
+  - With JavaScript disabled (`hp-before-nojs-1440.png`), `src/components/motion/BrandedLoader.tsx:6-32` renders a full-screen `fixed inset-0 z-[100]` curtain until `useEffect` timers run, while SSR HTML emits `opacity-0 [clip-path:polygon(50%_50%,...)]`.
+- **Root Cause (b — Unfiltered Dead-End Destinations):**
+  - `GIFTING_PRICE_PILLS` (`src/lib/emerald-content.ts:194-198`) (`Under $250`, `Under $500`, `Under $1,000`) all link to `/diamonds` without price params (`DIAMONDS` min price is `$410`, so `?priceMax=250` would return 0 diamonds).
+  - `CATEGORY_PHOTO_TILES` (`lines 156-165`: `Earrings`, `Necklaces`, `Bracelets`) link to `#editorial-carousel` instead of filtered shop routes, and `DiamondsClient.tsx` has no `?category=` or `?occasion=` filter support.
+- **Root Cause (d — Handwritten Section Numbering):**
+  - Numbers `"01"`..`"10"` are hardcoded strings across 10 separate components (`BrandMissionSection.tsx:66` duplicates custom marker markup instead of `EditorialSectionHeader`), with no typed section registry, no minimum-item fallback guard, and no continuous auto-numbering (`01`, `02`, `03`...).
+
+#### 2. Wrong, Generic & Failing Images (Shapes & Homepage Products)
+- **Missing Local Shape Files (`/public/images/shapes/`):** `src/lib/shapes.ts:23-113` declares `/images/shapes/shape-<slug>.webp` for all 10 shapes, **but `/public/images/shapes/` does not exist on disk**.
+- **Hardcoded Remote URLs + `/_next/image` 500s (`hp-before-sec02.png`):** `ShapeDiscovery.tsx:119` renders `shape.stockImage` (Unsplash) instead of local WebP assets; when `/_next/image` fails to fetch remote Unsplash URLs offline/under rate limit (`status: 500`, `ENOTFOUND images.unsplash.com`), **every tile in `02 Certified Loose Stones` falls back to flat emerald SVGs** (`hp-before-sec02.png`), while offscreen lazy tiles (`Marquise`, `Asscher`, `Heart`) report `naturalWidth === 0`.
+- **Every Shape & Homepage Product Image Audit (Baseline):**
+
+| Item / Shape | Resolved Image (`current` source) | Flagged Status |
+|---|---|---|
+| `Round` (`shapes.ts`, `D001`, `D002`, `D011`, `D014`, `D018`) | `photo-1750767324156`, `photo-1748598603856`, `photo-1702149001693` | Missing local `/images/shapes/shape-round.webp`; `D002`/`D018` share photo with `Radiant` (`photo-1748598603856`) |
+| `Oval` (`shapes.ts`, `D003`, `D012`) | `photo-1750767323886` | Missing local `/images/shapes/shape-oval.webp`; HTTP 500 in sandbox |
+| **`Emerald` (`shapes.ts:45`, `D004`, `D015`)** | `photo-1599707367072-cd6ada2bc375` | **MISMATCH:** Uses generic colored gemstone (`PROMO_IMAGES.gemstone`, Colombian green emerald crystal), NOT an emerald-cut diamond; missing `/images/shapes/shape-emerald.webp` |
+| `Cushion` (`shapes.ts`, `D005`, `D016`) | `photo-1645201233154` | Missing local `/images/shapes/shape-cushion.webp` |
+| `Princess` (`shapes.ts`, `D006`) | `photo-1750767323908` | Missing local `/images/shapes/shape-princess.webp` |
+| `Pear` (`shapes.ts`, `D007`, `D017`) | `photo-1750767323956` | Missing local `/images/shapes/shape-pear.webp` |
+| **`Radiant` (`shapes.ts:85`, `D009`)** | `shapes.ts` uses `photo-1748598603856`; **`D009` (`data.ts:67`) uses `DIAMOND_IMAGES.emerald` (`photo-1599707367072`)** | **MISMATCH:** `D009` Radiant displays the `Emerald` image; `shapes.ts` duplicates `Round` (`D002`) URL; missing `shape-radiant.webp` |
+| `Marquise` (`shapes.ts`, `D008`) | `photo-1750767323968` | Missing local `shape-marquise.webp`; `naturalWidth: 0` offscreen |
+| `Asscher` (`shapes.ts`, `D010`) | `photo-1750767323880` | Missing local `shape-asscher.webp`; `naturalWidth: 0` offscreen |
+| `Heart` (`shapes.ts`, `D013`) | `photo-1721919850259` | Missing local `shape-heart.webp`; `naturalWidth: 0` offscreen |
+| **`POPULAR_STYLES` (`src/lib/home-data.ts:127-136`)** | Cycles `STYLE_IMAGES[idx % 12]` ignoring category/shape | **MISMATCH:** `PS-03` Bracelet → Halo Ring; `PS-04` Diamond Studs → Three-Stone Ring; `PS-08` Pendant → Men's Band; `PS-10` Hoops → Bracelet; `PS-11` Emerald Ring → Necklace; `PS-12` Men's Band → Green Gemstone; `PS-14` Necklace → Pavé Ring |
+
+---
+
 ## Part 1 · Ring Design Lab ("Choose your setting") Baseline Audit (`feat/builder-v2`)
 
 **Feature Flag:** `/design-lab?builder=v2` (preserves v1 configurator untouched at `/design-lab`)  
