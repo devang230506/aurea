@@ -57,6 +57,8 @@ export interface ProductViewer3DProps {
   defaultMode?: ViewerMode;
   defaultView?: CameraViewPreset;
   compact?: boolean;
+  hideMaterialControls?: boolean;
+  stageClassName?: string;
   className?: string;
   screenReaderSummary?: string;
   onModeChange?: (mode: ViewerMode) => void;

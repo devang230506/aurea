@@ -91,39 +91,61 @@ function buildClosedFacetedDiamondGeometry(segments: number): THREE.BufferGeomet
   const indices: number[] = [];
 
   // 0: top table center
-  positions.push(0, 0.43, 0);
+  positions.push(0, 0.44, 0);
 
-  // 1..segments: table perimeter (Crown top)
+  // 1..segments: outer table perimeter
   const angleOffset = segments === 4 ? Math.PI / 4 : 0;
   for (let i = 0; i < segments; i += 1) {
     const a = (i / segments) * Math.PI * 2 + angleOffset;
-    positions.push(Math.cos(a) * 0.56, 0.43, Math.sin(a) * 0.56);
+    positions.push(Math.cos(a) * 0.56, 0.44, Math.sin(a) * 0.56);
   }
 
-  // (segments + 1)..(2 * segments): girdle perimeter
+  // segments+1 .. 2*segments: upper star/crown shoulder ring (twisted half-segment for brilliant facet breaks)
+  const halfStep = Math.PI / segments;
+  for (let i = 0; i < segments; i += 1) {
+    const a = (i / segments) * Math.PI * 2 + angleOffset + halfStep;
+    positions.push(Math.cos(a) * 0.82, 0.25, Math.sin(a) * 0.82);
+  }
+
+  // 2*segments+1 .. 3*segments: girdle perimeter
   for (let i = 0; i < segments; i += 1) {
     const a = (i / segments) * Math.PI * 2 + angleOffset;
-    positions.push(Math.cos(a) * 0.96, 0.08, Math.sin(a) * 0.96);
+    positions.push(Math.cos(a) * 0.96, 0.06, Math.sin(a) * 0.96);
   }
 
-  // 2 * segments + 1: bottom culet tip
-  const culetIdx = 2 * segments + 1;
-  positions.push(0, -0.82, 0);
+  // 3*segments+1 .. 4*segments: pavilion mid break ring
+  for (let i = 0; i < segments; i += 1) {
+    const a = (i / segments) * Math.PI * 2 + angleOffset + halfStep;
+    positions.push(Math.cos(a) * 0.55, -0.36, Math.sin(a) * 0.55);
+  }
+
+  // 4*segments + 1: bottom culet tip
+  const culetIdx = 4 * segments + 1;
+  positions.push(0, -0.84, 0);
 
   for (let i = 0; i < segments; i += 1) {
     const next = (i + 1) % segments;
     const t0 = 1 + i;
     const t1 = 1 + next;
-    const g0 = 1 + segments + i;
-    const g1 = 1 + segments + next;
+    const s0 = 1 + segments + i;
+    const s1 = 1 + segments + next;
+    const g0 = 1 + segments * 2 + i;
+    const g1 = 1 + segments * 2 + next;
+    const p0 = 1 + segments * 3 + i;
+    const p1 = 1 + segments * 3 + next;
 
-    // Top table fan (CCW looking from +Y)
+    // Top table fan
     indices.push(0, t1, t0);
-    // Crown bevel quads
-    indices.push(t0, t1, g0);
-    indices.push(t1, g1, g0);
-    // Pavilion facets to culet
-    indices.push(g0, g1, culetIdx);
+    // Crown star/bezel facets
+    indices.push(t0, t1, s0);
+    indices.push(t0, s0, g0);
+    indices.push(t1, g1, s0);
+    indices.push(g0, s0, g1);
+    // Upper pavilion
+    indices.push(g0, g1, p0);
+    indices.push(g1, p1, p0);
+    // Lower pavilion to culet
+    indices.push(p0, p1, culetIdx);
   }
 
   const geo = new THREE.BufferGeometry();
@@ -193,16 +215,25 @@ function GemPart({
         : [sx * 0.54, sy * 0.72, shape === "Pear" ? sz * 0.58 : sz * 0.54];
 
   const opticalProps = useMemo(() => {
-    if (!useHighOpticalTransmission) return matProps;
+    if (!useHighOpticalTransmission) {
+      return {
+        ...matProps,
+        envMapIntensity: 2.2,
+        clearcoat: 1,
+        metalness: 0.14,
+        roughness: 0.02,
+      };
+    }
     const bounceFactor = refraction?.bounces ?? 3;
     return {
       ...matProps,
-      transmission: 0.88,
-      thickness: 1.5,
-      dispersion: bounceFactor >= 3 ? 5.2 : 3.4,
-      envMapIntensity: bounceFactor >= 3 ? 2.6 : 1.9,
-      specularIntensity: 1.4,
-      metalness: 0.04,
+      transmission: 0.9,
+      thickness: 1.6,
+      dispersion: bounceFactor >= 3 ? 5.6 : 3.6,
+      envMapIntensity: bounceFactor >= 3 ? 2.8 : 2.1,
+      specularIntensity: 1.6,
+      clearcoat: 1,
+      metalness: 0.02,
       roughness: 0.015,
     };
   }, [matProps, refraction?.bounces, useHighOpticalTransmission]);
@@ -274,10 +305,10 @@ function HeadPart({
         dummy.scale.setScalar(0.032);
       } else {
         const angle = (i / haloCount) * Math.PI * 2;
-        const mult = isHalo ? 1.24 : 0.96;
-        const y = isHalo ? height * 0.72 : height * 0.42;
+        const mult = isHalo ? 1.16 : 0.96;
+        const y = isHalo ? height * 0.62 : height * 0.42;
         dummy.position.set(Math.cos(angle) * (rx * mult), y, Math.sin(angle) * (rz * mult));
-        dummy.scale.setScalar(isHalo ? 0.048 : 0.03);
+        dummy.scale.setScalar(isHalo ? 0.044 : 0.03);
       }
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
@@ -285,18 +316,25 @@ function HeadPart({
     mesh.instanceMatrix.needsUpdate = true;
   }, [haloCount, height, isDiamondProngs, isHalo, prongCount, rx, rz]);
 
+  const metalMatProps = {
+    color: metalHex,
+    metalness: 0.9,
+    roughness: 0.19,
+    envMapIntensity: 1.65,
+  };
+
   return (
     <group ref={swapRef} name="head_seat">
       {/* Gallery Seat Collar */}
-      <mesh position={[0, 0.04, 0]} scale={[rx * 1.4, 1, rz * 1.4]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-        <torusGeometry args={[0.52, 0.045, 16, 36]} />
-        <meshStandardMaterial color={metalHex} metalness={1} roughness={0.14} />
+      <mesh position={[0, 0.05, 0]} scale={[rx * 1.42, 1, rz * 1.42]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+        <torusGeometry args={[0.52, 0.046, 16, 36]} />
+        <meshStandardMaterial {...metalMatProps} />
       </mesh>
 
       {isBezel ? (
-        <mesh position={[0, height * 0.55, 0]} scale={[rx * 1.06, 1, rz * 1.06]} castShadow>
-          <cylinderGeometry args={[1.0, 0.88, height * 0.72, 36, 1, true]} />
-          <meshStandardMaterial color={metalHex} metalness={1} roughness={0.12} side={THREE.DoubleSide} />
+        <mesh position={[0, height * 0.56, 0]} scale={[rx * 1.04, 1, rz * 1.04]} castShadow>
+          <cylinderGeometry args={[1.0, 0.86, height * 0.68, 36, 1, true]} />
+          <meshStandardMaterial {...metalMatProps} side={THREE.DoubleSide} />
         </mesh>
       ) : (
         Array.from({ length: prongCount }).map((_, idx) => {
@@ -304,15 +342,25 @@ function HeadPart({
           const px = Math.cos(angle) * (rx * 0.98);
           const pz = Math.sin(angle) * (rz * 0.98);
           return (
-            <group key={idx} position={[px, height * 0.5, pz]} rotation={[0, -angle, 0]}>
+            <group key={idx} position={[px, height * 0.46, pz]} rotation={[0, -angle, 0]}>
               <mesh castShadow>
-                <cylinderGeometry args={[isClaw ? 0.018 : 0.032, 0.034, height * 1.05, 12]} />
-                <meshStandardMaterial color={metalHex} metalness={1} roughness={0.12} />
+                <cylinderGeometry args={[isClaw ? 0.018 : 0.028, 0.032, height * 0.88, 12]} />
+                <meshStandardMaterial {...metalMatProps} />
+              </mesh>
+              <mesh position={[0, height * 0.44, 0]} castShadow>
+                <sphereGeometry args={[isClaw ? 0.021 : 0.031, 10, 10]} />
+                <meshStandardMaterial {...metalMatProps} />
               </mesh>
               {config.head.style === "Tulip" && (
-                <mesh position={[0, -height * 0.25, -0.03]} rotation={[0.35, 0, 0]}>
+                <mesh position={[0, -height * 0.22, -0.025]} rotation={[0.35, 0, 0]}>
                   <torusGeometry args={[0.09, 0.018, 10, 20, Math.PI]} />
-                  <meshStandardMaterial color={metalHex} metalness={1} roughness={0.14} />
+                  <meshStandardMaterial {...metalMatProps} />
+                </mesh>
+              )}
+              {isHalo && (
+                <mesh position={[rx * 0.1, height * 0.14, 0]} rotation={[0, 0, Math.PI / 2]}>
+                  <cylinderGeometry args={[0.02, 0.02, rx * 0.24, 8]} />
+                  <meshStandardMaterial {...metalMatProps} />
                 </mesh>
               )}
             </group>
@@ -321,9 +369,16 @@ function HeadPart({
       )}
 
       {isHalo && (
-        <mesh position={[0, height * 0.68, 0]} scale={[rx * 1.24, 1, rz * 1.24]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[1.0, 0.045, 16, 48]} />
-          <meshStandardMaterial color={metalHex} metalness={1} roughness={0.14} />
+        <mesh position={[0, height * 0.6, 0]} scale={[rx * 1.16, 1, rz * 1.16]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[1.0, 0.042, 16, 48]} />
+          <meshStandardMaterial {...metalMatProps} />
+        </mesh>
+      )}
+
+      {isHiddenHalo && (
+        <mesh position={[0, height * 0.41, 0]} scale={[rx * 0.96, 1, rz * 0.96]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[1.0, 0.026, 12, 40]} />
+          <meshStandardMaterial {...metalMatProps} />
         </mesh>
       )}
 
@@ -335,7 +390,7 @@ function HeadPart({
       )}
 
       {/* Center Gem Seated at gem_anchor */}
-      <group position={[0, height * 0.78, 0]}>
+      <group position={[0, height * 0.68, 0]}>
         <GemPart
           shape={config.diamond.shape}
           dims={dims}
@@ -420,24 +475,24 @@ function BandPart({
         <>
           <mesh position={[0, 0, tubeRadius * 0.55]} castShadow receiveShadow>
             <torusGeometry args={[majorRadius, tubeRadius * 0.65, 24, 72]} />
-            <meshStandardMaterial color={metalHex} metalness={1} roughness={0.13} />
+            <meshStandardMaterial color={metalHex} metalness={0.9} roughness={0.19} envMapIntensity={1.65} />
           </mesh>
           <mesh position={[0, 0, -tubeRadius * 0.55]} castShadow receiveShadow>
             <torusGeometry args={[majorRadius, tubeRadius * 0.65, 24, 72]} />
-            <meshStandardMaterial color={metalHex} metalness={1} roughness={0.13} />
+            <meshStandardMaterial color={metalHex} metalness={0.9} roughness={0.19} envMapIntensity={1.65} />
           </mesh>
         </>
       ) : (
         <mesh scale={isEuro ? [1.04, 0.97, 1] : [1, 1, 1]} castShadow receiveShadow>
           <torusGeometry args={[majorRadius, tubeRadius, 28, 84]} />
-          <meshStandardMaterial color={metalHex} metalness={1} roughness={0.13} />
+          <meshStandardMaterial color={metalHex} metalness={0.9} roughness={0.19} envMapIntensity={1.65} />
         </mesh>
       )}
 
       {isTwisted && (
         <mesh rotation={[0.08, 0, 0]} castShadow>
           <torusGeometry args={[majorRadius, tubeRadius * 0.68, 20, 72]} />
-          <meshStandardMaterial color={metalHex} metalness={1} roughness={0.15} />
+          <meshStandardMaterial color={metalHex} metalness={0.9} roughness={0.19} envMapIntensity={1.65} />
         </mesh>
       )}
 
@@ -475,7 +530,7 @@ export function AssembledRing3D({
   const bandTopY = innerRadius + tubeRadius * 1.95;
 
   return (
-    <group rotation={[0.16, -0.35, 0]} position={[0, -0.3, 0]}>
+    <group rotation={[0.16, -0.35, 0]} position={[0, -0.18, 0]}>
       <BandPart config={config} lowPower={lowPower} reducedMotion={reducedMotion} />
       <group name="band_top" position={[0, bandTopY, 0]}>
         <HeadPart

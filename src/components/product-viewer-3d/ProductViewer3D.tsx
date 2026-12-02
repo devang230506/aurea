@@ -95,6 +95,8 @@ export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3D
       defaultMode = "spin",
       defaultView = "Profile",
       compact = false,
+      hideMaterialControls = false,
+      stageClassName,
       className,
       screenReaderSummary,
       onModeChange,
@@ -368,7 +370,13 @@ export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3D
           style={{ touchAction: "pan-y" }}
           className={cn(
             "relative w-full overflow-hidden bg-theme-bg",
-            isFullscreen ? "flex-1" : compact ? "aspect-[4/3] min-h-[260px]" : "aspect-square max-h-[540px]"
+            isFullscreen
+              ? "flex-1"
+              : stageClassName
+              ? stageClassName
+              : compact
+              ? "aspect-[4/3] min-h-[260px]"
+              : "aspect-square max-h-[540px]"
           )}
         >
           {/* LCP Poster First + Smooth Opacity Crossfade */}
@@ -493,12 +501,12 @@ export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3D
             </div>
           )}
 
-          {/* First-View Drag-Hint Hand / Label (fades after first interaction) */}
+          {/* First-View Hint Badge (positioned bottom-left away from ring crown, fades out permanently after first interaction) */}
           {showWebGL && sceneReady && !hasInteracted && (
-            <div className="pointer-events-none absolute top-16 sm:top-4 left-1/2 -translate-x-1/2 z-20 max-w-[90vw]">
-              <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill bg-theme-emerald/90 border border-theme-accent/45 px-3.5 py-1.5 text-[11px] font-medium text-theme-champagne-soft shadow-emerald">
+            <div className="pointer-events-none absolute bottom-3 left-3 z-20 max-w-[65%]">
+              <span className="inline-flex items-center gap-1.5 rounded-pill bg-theme-emerald/90 border border-theme-accent/45 px-3 py-1.5 text-[11px] font-medium text-theme-champagne-soft shadow-emerald">
                 <Hand className="w-3.5 h-3.5 text-theme-accent shrink-0" aria-hidden="true" />
-                {isCoarsePointer ? "Drag to spin · Pinch to zoom" : "Drag 360° · Double-click gem"}
+                {isCoarsePointer ? "Drag to rotate · Pinch to zoom" : "Click to enable scroll zoom · Drag to spin"}
               </span>
             </div>
           )}
@@ -585,7 +593,7 @@ export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3D
         <div className="border-t border-theme-border bg-theme-surface p-3 sm:p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="3D viewer modes">
-              {MODE_OPTIONS.map((opt) => {
+              {MODE_OPTIONS.filter((opt) => !hideMaterialControls || opt.id !== "material").map((opt) => {
                 const Icon = opt.icon;
                 const active = mode === opt.id;
                 return (
@@ -609,8 +617,8 @@ export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3D
               })}
             </div>
 
-            <span className="text-[11px] text-theme-muted hidden sm:inline">
-              Hold Ctrl/Cmd + wheel to zoom · Arrow keys rotate
+            <span className="text-[11px] text-theme-soft hidden sm:inline">
+              Drag to orbit · Arrow keys rotate · Use +/− to zoom
             </span>
           </div>
 
@@ -634,7 +642,7 @@ export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3D
             </div>
           )}
 
-          {mode === "material" && (
+          {mode === "material" && !hideMaterialControls && (
             <div className="pt-2.5 border-t border-theme-border/60 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Switch metal color">
                 <span className="text-[11px] uppercase tracking-[0.1em] text-theme-muted mr-1">Metal:</span>

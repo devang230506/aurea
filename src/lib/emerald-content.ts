@@ -26,7 +26,7 @@ export const ANNOUNCEMENT_CONFIG = {
     "Free Insured Express Shipping & 30-Day Returns on Every Order",
     "Book a Private Virtual Consultation with an AUREA Gemologist",
   ],
-  urgencyCutoff: "Order within 4h 20m for dispatch this week",
+  urgencyCutoff: "Insured global delivery & complimentary first resize",
 };
 
 const PROMO_IMAGES = {

@@ -22,12 +22,24 @@ interface DesignLabCanvasProps {
   dims: GemDimensionsMm;
   activeStep: number;
   screenReaderSummary: string;
+  hideMaterialControls?: boolean;
+  showHotspots?: boolean;
+  stageClassName?: string;
   onConfigChange?: (updater: (prev: RingDesignConfig) => RingDesignConfig) => void;
 }
 
 export const DesignLabCanvas = forwardRef<DesignLabCanvasHandle, DesignLabCanvasProps>(
   function DesignLabCanvas(
-    { config, dims, activeStep, screenReaderSummary, onConfigChange },
+    {
+      config,
+      dims,
+      activeStep,
+      screenReaderSummary,
+      hideMaterialControls = true,
+      showHotspots = false,
+      stageClassName,
+      onConfigChange,
+    },
     ref
   ) {
     const viewerRef = useRef<ProductViewer3DHandle>(null);
@@ -38,19 +50,22 @@ export const DesignLabCanvas = forwardRef<DesignLabCanvasHandle, DesignLabCanvas
 
     const fallbackFrames = useMemo(() => RING_MODELS.map((m) => m.image), []);
     const hotspots: ViewerHotspot[] = useMemo(
-      () => [
-        {
-          id: "stone",
-          label: `${config.diamond.carat.toFixed(2)} ct ${config.diamond.shape}`,
-          position: [0, 0.96, 0],
-        },
-        {
-          id: "setting",
-          label: `${config.head.style} · ${config.head.metal} ${config.head.metalColor}`,
-          position: [0.58, 0.48, 0.2],
-        },
-      ],
-      [config.diamond.carat, config.diamond.shape, config.head.metal, config.head.metalColor, config.head.style]
+      () =>
+        showHotspots
+          ? [
+              {
+                id: "stone",
+                label: `${config.diamond.carat.toFixed(2)} ct ${config.diamond.shape}`,
+                position: [0, 0.96, 0],
+              },
+              {
+                id: "setting",
+                label: `${config.head.style} · ${config.head.metal} ${config.head.metalColor ?? ""}`.trim(),
+                position: [0.46, 0.48, 0.2],
+              },
+            ]
+          : [],
+      [showHotspots, config.diamond.carat, config.diamond.shape, config.head.metal, config.head.metalColor, config.head.style]
     );
 
     return (
@@ -67,6 +82,8 @@ export const DesignLabCanvas = forwardRef<DesignLabCanvasHandle, DesignLabCanvas
           gemDimensions={dims}
           activeDesignStep={activeStep}
           onDesignConfigChange={onConfigChange}
+          hideMaterialControls={hideMaterialControls}
+          stageClassName={stageClassName}
           activation="view"
           screenReaderSummary={screenReaderSummary}
         />

@@ -37,11 +37,11 @@ export const CAMERA_PRESETS: Record<
   CameraViewPreset,
   { pos: [number, number, number]; target: [number, number, number] }
 > = {
-  Front: { pos: [0, 1.4, 3.8], target: [0, 0.28, 0] },
-  Top: { pos: [0, 3.8, 0.45], target: [0, 0.52, 0] },
-  Side: { pos: [3.6, 0.85, 0.35], target: [0, 0.25, 0] },
-  Profile: { pos: [2.4, 1.85, 2.7], target: [0, 0.35, 0] },
-  "Finger View": { pos: [0.3, 2.4, 2.8], target: [0, 0.25, 0] },
+  Front: { pos: [0, 1.45, 4.15], target: [0, 0.2, 0] },
+  Top: { pos: [0, 4.1, 0.55], target: [0, 0.48, 0] },
+  Side: { pos: [3.95, 0.95, 0.45], target: [0, 0.2, 0] },
+  Profile: { pos: [2.55, 1.98, 3.05], target: [0, 0.22, 0] },
+  "Finger View": { pos: [0.35, 2.55, 3.05], target: [0, 0.2, 0] },
 };
 
 const GEM_FOCUS_VIEW = {
@@ -459,17 +459,23 @@ export function ProductViewer3DScene({
 
       <color attach="background" args={[isDark ? "#071a15" : "#f7f4ee"]} />
 
-      {/* Generated once via frames={1} — zero per-frame PMREM cost */}
+      {/* Full 360° Bright Studio Softbox Dome (prevents dark black/green shadows on high-metalness prongs) */}
       <Environment resolution={preset.envResolution} frames={1}>
-        <Lightformer intensity={2.5} position={[0, 5, 0]} scale={[10, 10, 1]} rotation={[Math.PI / 2, 0, 0]} />
-        <Lightformer intensity={1.9} position={[5, 2, 3]} scale={[6, 4, 1]} color="#fff7e6" />
-        <Lightformer intensity={1.4} position={[-5, 2, -3]} scale={[6, 4, 1]} color="#c9aa6b" />
-        <Lightformer intensity={1.1} position={[0, -3, 3]} scale={[8, 3, 1]} color="#14503f" />
+        <mesh scale={40}>
+          <sphereGeometry args={[1, 24, 16]} />
+          <meshBasicMaterial side={THREE.BackSide} color="#f5f1e8" />
+        </mesh>
+        <Lightformer intensity={3.2} position={[0, 6, 0]} scale={[12, 12, 1]} rotation={[Math.PI / 2, 0, 0]} color="#ffffff" />
+        <Lightformer intensity={2.6} position={[5, 3, 4]} scale={[7, 5, 1]} color="#fff7e6" />
+        <Lightformer intensity={2.2} position={[-5, 2.5, -3]} scale={[7, 5, 1]} color="#f5e6c4" />
+        <Lightformer intensity={2.4} position={[0, 2, -6]} scale={[8, 4, 1]} color="#ffffff" />
+        <Lightformer intensity={1.8} position={[0, -4, 3]} scale={[9, 4, 1]} color="#efe8da" />
       </Environment>
 
-      <ambientLight intensity={isDark ? 0.65 : 0.85} />
-      <directionalLight position={[4, 7, 5]} intensity={2.1} castShadow={preset.enableShadows} />
-      <directionalLight position={[-4, 3, -4]} intensity={1.1} color="#f5e6c8" />
+      <ambientLight intensity={isDark ? 0.85 : 1.05} />
+      <hemisphereLight args={["#ffffff", "#e8dfc9", 0.75]} />
+      <directionalLight position={[4, 7, 5]} intensity={2.4} castShadow={preset.enableShadows} />
+      <directionalLight position={[-4, 4, -4]} intensity={1.45} color="#fff3dc" />
 
       <group ref={sceneGroupRef}>
         {modelUrl && !designLabConfig && (
