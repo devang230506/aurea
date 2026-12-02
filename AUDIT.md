@@ -1,0 +1,93 @@
+# AUREA Storefront — Full Production Audit (`AUDIT.md`)
+
+**Branch:** `audit/production-pass`  
+**Audit Date:** 2026-12-02  
+**Stack Detected:** `next@14.2.5` (App Router), `react@18.3.1`, `tailwindcss@3.4.3` (`tailwind.config.ts` + CSS custom properties in `src/app/globals.css`), `three@0.187.0` + `@react-three/fiber@8.18.0` + `@react-three/drei@9.122.0`, `zustand@4.5.2`, `lucide-react@0.378.0`, `typescript@5.4.5`  
+**Audit Notes & Environment Constraints:**
+- `PROJECT.md` and `.claude/skills/ui-ux-pro-max/` do not exist in this repository; this audit preserves the live AUREA identity (`deep green #0b2e26`, `warm ivory #f7f4ee`, `champagne gold #c9aa6b`, `accessible text gold #73551d`, `Instrument Serif` + `Manrope`).
+- Standalone `lighthouse` CLI is not installed locally; baseline quantitative checks were captured via headless Google Chrome CDP across `375px`, `768px`, `1024px`, and `1440px`.
+
+---
+
+## Baseline Metrics Summary (Phase 0 @ `http://localhost:3001`)
+
+| Route | FCP (375px) | FCP (1440px) | CLS | Overflow (All Widths) | Small Touch Targets (<44px) | Canonical / OG / JSON-LD | Console / Network Errors |
+|---|---|---|---|---|---|---|---|
+| `/` | 224 ms | 180 ms | 0.000 | `false` | 6 (375px) / 20 (768px+) | Missing (`null` / `0`) | `0` |
+| `/diamonds` | 200 ms* | 112 ms | 0.000 | `false` | 10 (`RangeSlider` thumbs `16×16`) | Missing (`null` / `0`) | `0` |
+| `/product/solitaire-ring` | 92 ms | 144 ms | 0.000 | `false` | 5 (`ProductViewer3D` buttons `36–40px`) | Missing (`null` / `0`) | `0` |
+| `/design-lab` | 132 ms | 208 ms | 0.000 | `false` | 5 (`ProductViewer3D` buttons `36–40px`) | Missing (`null` / `0`) | `0` |
+| `/checkout` | 156 ms | 96 ms | 0.000 | `false` | 0 | Missing (`null` / `0`) | `0` |
+
+*`/diamonds` 375px `fcpMs` observed in `phase0-baseline/baseline-report.json` lines 570–675 (`fcpMs: 120` at 768px, `124` at 1024px, `112` at 1440px). Note: 60:30:10 section surface ratio measured on `/` at `1440px` is approximately `69% neutral / 31% emerald / ≤10% champagne accent` (`home` ~ `65–72% neutral`, `28–35% emerald`).
+
+### Missing Policy / Trust / SEO Endpoints (404 at Baseline)
+All tested trust, legal, and crawl endpoints returned `HTTP 404`:
+`/robots.txt`, `/sitemap.xml`, `/faq`, `/privacy`, `/terms`, `/shipping`, `/size-guide`, `/contact`.
+
+---
+
+## Ranked Audit Findings
+
+### P0 — Broken / Blocking Visual & Functional Issues
+
+1. **P0-1 · Shape Carousel Inline-Box Fragmentation & Edge Gradient Artifacts (`/` -> `ShapeDiscovery.tsx`)**
+   - **Evidence:** `src/components/home/ShapeDiscovery.tsx:116-148`, visually verified in `home-shape-section-1440.png`. `<Link>` renders as an inline `<a>` without `block` or `flex` display while carrying `p-4 border rounded-card`, causing CSS inline-box splitting that renders stray beige rounded-corner fragments top-left and bottom-left of every tile.
+   - **Edge Fade Bug:** `src/components/home/ShapeDiscovery.tsx:201-208` overlays `bg-gradient-to-r from-theme-surface` `<div>` fades above the tiles rather than masking the scroll container via CSS `mask-image`, producing washed grey-to-green gradients directly on the first and last diamond circles.
+   - **Spacing Gap:** `gapBelowTilesPx: 101` (`py-section-y` + pattern band gap) leaves dead vertical space above/below the rail.
+   - **Fix (Batch 2):** Rebuild `ShapeDiscovery.tsx` as an accessible `flex flex-col` scroll-snap carousel with CSS `mask-image` edge fade on the scroll container, Prev/Next keyboard controls (`≥44px`), visible focus ring, zero inline-fragment artifacts, tight section padding, and real diamond photography inside the emerald circle (keeping `DiamondCutSvg` as `onError` fallback).
+
+2. **P0-2 · Diamond Shape List Mismatch & Dead-End Filter Queries (`/`, `/diamonds`)**
+   - **Evidence:** `src/lib/emerald-content.ts:166-177` (`LOOSE_STONE_SHAPES`) defines **10** shapes (`Round, Oval, Emerald, Cushion, Princess, Pear, Radiant, Marquise, Asscher, Heart`), while `src/lib/data.ts:77` (`SHAPES`) defines **12** (`... Kite, Hexagonal`), yet `DIAMONDS` (`src/lib/data.ts:56-75`) has **0** `Kite` or `Hexagonal` stones (`TopFilterBar.tsx` displays `Kite` and `Hexagonal` pills that yield empty results).
+   - **Fix (Batch 2):** Export one canonical shared `DIAMOND_SHAPES` single source of truth (`src/lib/shapes.ts`) aligned across carousel, `src/lib/data.ts`, `TopFilterBar.tsx`, and `DesignLab` catalog so every tile links to `/diamonds?shape=<Shape>` and always returns stocked diamonds.
+
+---
+
+### P1 — Visible UX Bugs, Missing Trust Pages, Accessibility & SEO Gaps
+
+3. **P1-1 · Missing Production Storefront Pages & Broken Footer Trust Links (`/faq`, `/size-guide`, `/shipping`, `/privacy`, `/terms`, `/contact`)**
+   - **Evidence:** `endpointChecks` in `baseline-report.json:1741-1767` confirmed `404` on `/faq`, `/privacy`, `/terms`, `/shipping`, `/size-guide`, `/contact`. `src/components/layout/Footer.tsx:33-52` & `254-262` routed `Privacy Policy`, `Terms of Use`, `Accessibility`, `Diamond Shape Guide`, `GIA & IGI Grading`, `Insured Shipping & Returns` back to `/#trust-pillars` or `/diamonds`.
+   - **Fix (Batch 3):** Build dedicated, token-driven pages for `/faq`, `/size-guide` (with full US 3–13 / mm ring-size chart), `/shipping` (insured delivery, 30-day returns, lifetime warranty & upgrade terms), `/privacy`, `/terms`, and `/contact` (concierge form + SVG WhatsApp / email details), plus GST/Hallmark/business transparency notice in `Footer.tsx`, and re-point footer & nav links cleanly.
+
+4. **P1-2 · Sub-44px Interactive Touch Targets Across Home, Filter Sliders & 3D Viewer**
+   - **Evidence:** `baseline-report.json` measured:
+     - `PopularStylesSection.tsx:149-165`: Metal finish buttons measure `26×26px` (`p-1.5` around `14px`).
+     - `BrandMissionSection.tsx`: Pillar carousel dot buttons measure `28×8px` and `8×8px`.
+     - `src/components/ui/RangeSlider.tsx:86-99`: Slider thumbs are `16×16px` (`w-4 h-4`).
+     - `src/components/product-viewer-3d/ProductViewer3D.tsx`: Toolbar icon buttons measure `36×36px` (`zoom`, `reset`) and `40×40px` (`screenshot`, `fullscreen`).
+   - **Fix (Batch 1):** Expand clickable hit areas cleanly (`min-h-[44px] min-w-[44px]`) using padded transparent/invisible outer buttons around compact visual dots/thumbs/icons.
+
+5. **P1-3 · Missing SEO Metadata, Canonical URLs, Open Graph, JSON-LD, `sitemap.xml` & `robots.txt`**
+   - **Evidence:** `baseline-report.json` recorded `canonical: null`, `ogTitle: null`, `jsonLd: 0` on every route, and `404` on `/robots.txt` and `/sitemap.xml`.
+   - **Fix (Batch 1/3):** Add `metadataBase`, `openGraph`, `twitter`, `alternates.canonical` in `src/app/layout.tsx` and route metadata; add JSON-LD (`Organization` globally, `Product`/`Offer`/`BreadcrumbList` on `/product/[slug]`); create `src/app/robots.ts` and `src/app/sitemap.ts`.
+
+6. **P1-4 · Emojis in UI Trust Chips (`DiamondModal.tsx`, `TopFilterBar.tsx`) & Raw `<img>` Tags (`no-img-element`)**
+   - **Evidence:** `src/components/diamonds/DiamondModal.tsx:43` renders `"📜 Certified", "🔒 Secure Payment", "🚚 Free Shipping", "↩️ 30-Day Returns"` as raw emojis and line `23` uses raw `<img>`. `src/components/diamonds/DiamondCard.tsx:41`, `DiamondGrid.tsx:87,135`, `DesignLab.tsx`, `RingPreview.tsx`, `LoaderOverlay.tsx` also emit `@next/next/no-img-element` warnings during build. `src/lib/data.ts:78` contains `"💧"` emoji in `SHAPE_ICONS`.
+   - **Fix (Batch 4):** Replace all raw emojis with `lucide-react` SVG icons (`ShieldCheck`, `Lock`, `Truck`, `RotateCcw`) and convert `<img>` elements to optimized `next/image` with `sizes` and `loading="lazy"`.
+
+7. **P1-5 · Product Page Missing Rich Conversion Details (Price Breakdown, Certificate Verification Card, Delivery Estimate, Sticky Mobile CTA)**
+   - **Evidence:** `src/app/(root)/product/[slug]/Product360DemoClient.tsx` shows the 3D viewer and 3 info cards without ring+stone price breakdown, NRI/EMI indicator, expandable GIA/IGI certificate details, estimated insured dispatch date, or sticky mobile CTA.
+   - **Fix (Batch 3):** Enrich `Product360DemoClient.tsx` with transparent Setting + Stone price breakdown (in user's selected currency including `INR`), interactive GIA/IGI certificate dossier summary, insured dispatch window, breadcrumb navigation, and mobile sticky CTA bar.
+
+8. **P1-6 · Missing Security Headers (`Content-Security-Policy` & `Strict-Transport-Security`)**
+   - **Evidence:** `securityHeaders` in `baseline-report.json:1768-1774` reported `content-security-policy: null`, `strict-transport-security: null`.
+   - **Fix (Batch 1):** Add balanced `Content-Security-Policy` and `Strict-Transport-Security` headers in `next.config.mjs` compatible with Next.js inline scripts/styles, `images.unsplash.com`, `data:` SVGs, and WebGL blob/worker contexts.
+
+---
+
+### P2 — Polish, Scroll Motion, Image Governance & Performance
+
+9. **P2-1 · Centralized Image Manifest & Attribution (`IMAGE_CREDITS.md`)**
+   - **Evidence:** External Unsplash URLs are duplicated directly across `src/lib/data.ts`, `src/lib/home-data.ts`, `src/lib/emerald-content.ts`, and `RingConfiguratorTeaser.tsx`. `baseline-report.json` flagged lazy offscreen images not yet loaded when checked at `y = 0`, and no `IMAGE_CREDITS.md` or client photo intake guide existed.
+   - **Fix (Batch 4):** Extract stock image constants to a typed registry, use local `/images/shapes/shape-<slug>.webp` ready slots with graceful diamond photo fallback, generate `IMAGE_CREDITS.md` with Unsplash attribution, license notes, and exact dimensions/filenames for client photography replacements.
+
+10. **P2-2 · CSS Scroll-Driven Reveal (`animation-timeline: view()`) + Checkout Currency & Breadcrumbs**
+    - **Evidence:** Below-fold reveal relies solely on JS `IntersectionObserver` (`useRevealOnScroll.ts`). Subpages lack unified breadcrumbs (`Home / ...`).
+    - **Fix (Batch 5):** Add progressive-enhancement `@supports (animation-timeline: view())` `.scroll-reveal-css` class in `src/app/globals.css` with `@media (prefers-reduced-motion: reduce)` fallback; add clean breadcrumbs component across `/diamonds`, `/product/[slug]`, `/design-lab`, `/checkout`, and policy/info pages.
+
+---
+
+## Summary Before Phase 2 Execution
+- **P0 fixes:** Rebuild `ShapeDiscovery.tsx` carousel (eliminate inline `<a>` box fragmentation, CSS `mask-image` edge fade, tight spacing, real shape imagery) + unify `DIAMOND_SHAPES` single source of truth across Home, `/diamonds`, Filters, and Design Lab.
+- **P1 fixes:** Create `/faq`, `/size-guide`, `/shipping`, `/privacy`, `/terms`, `/contact`, `robots.ts`, `sitemap.ts`; fix all `<44px` hit targets; add canonical/OG/JSON-LD SEO; replace UI emojis with SVGs; enrich `/product/[slug]` & `Footer.tsx`; add CSP/HSTS headers.
+- **P2 fixes:** Convert `<img>` -> `next/image`, author `IMAGE_CREDITS.md`, add CSS scroll-driven `animation-timeline: view()` & subpage breadcrumbs.
