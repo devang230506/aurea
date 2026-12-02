@@ -1,10 +1,11 @@
 "use client";
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Diamond } from "@/lib/data";
 import { DiamondGrid } from "@/components/diamonds/DiamondGrid";
 import { TopFilterBar } from "@/components/diamonds/TopFilterBar";
 import { DiamondModal } from "@/components/diamonds/DiamondModal";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Select } from "@/components/ui/Select";
 import { cn, type CurrencyCode } from "@/lib/utils";
 import { LayoutGrid, List, Globe, ShieldCheck, Award, Sparkles } from "lucide-react";
@@ -35,6 +36,21 @@ export function DiamondsClient({ initialDiamonds }: DiamondsClientProps) {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [currency, setCurrency] = useState<CurrencyCode>("USD");
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("aurea_currency") as CurrencyCode | null;
+      if (saved) setCurrency(saved);
+    } catch {
+      // ignore storage errors
+    }
+    const onCurr = (e: Event) => {
+      const custom = e as CustomEvent<CurrencyCode>;
+      if (custom.detail) setCurrency(custom.detail);
+    };
+    window.addEventListener("aurea-currency-change", onCurr);
+    return () => window.removeEventListener("aurea-currency-change", onCurr);
+  }, []);
 
   const selectedDiamondId = urlSearchParams.get("diamond");
 
@@ -151,6 +167,7 @@ export function DiamondsClient({ initialDiamonds }: DiamondsClientProps) {
 
   return (
     <section className="max-w-7xl mx-auto px-6 pb-28">
+      <Breadcrumbs items={[{ label: "Certified Loose Diamonds" }]} />
       {/* Editorial Global Luxury Hero */}
       <div className="relative overflow-hidden rounded-card bg-theme-emerald facet-pattern-emerald emerald-aura-bg text-theme-emerald-fg border border-theme-accent/35 px-6 py-10 md:py-14 mb-8 text-center shadow-emerald">
         <p className="text-[11px] uppercase tracking-[0.28em] text-theme-champagne-soft font-semibold mb-3">

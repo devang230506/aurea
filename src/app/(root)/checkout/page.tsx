@@ -8,6 +8,7 @@ import { calculateRingPrice } from "@/lib/utils";
 import { useCart } from "@/lib/contexts/CartContext";
 import { decodeConfigFromParams } from "@/lib/design-lab/schema";
 import { calculateDesignPricing } from "@/lib/design-lab/pricing";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 
 function CheckoutContent() {
   const searchParams = useSearchParams();
@@ -55,6 +56,7 @@ function CheckoutContent() {
 export default function CheckoutPage() {
   return (
     <section className="max-w-3xl mx-auto px-6 py-8 pb-28">
+      <Breadcrumbs items={[{ label: "Checkout & Bag" }]} />
       <h1 className="font-serif text-3xl font-medium text-ink mb-8">Order Summary</h1>
       <Suspense fallback={<div className="py-12 text-ink-soft">Loading summary...</div>}>
         <CheckoutContent />

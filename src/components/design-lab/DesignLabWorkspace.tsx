@@ -45,6 +45,7 @@ import { getGemDimensionsMm } from "@/lib/design-lab/sizing";
 import { useCart } from "@/lib/contexts/CartContext";
 import { cn, formatPrice } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import type { DesignLabCanvasHandle } from "./DesignLabCanvas";
 import { BandThumbSvg, HeadThumbSvg, ShapeThumbSvg, WidthThumbSvg } from "./SvgSwatches";
@@ -283,6 +284,7 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
 
   return (
     <div className="space-y-6 pb-24">
+      <Breadcrumbs items={[{ label: "3D Design Lab" }]} />
       {/* Top Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
         <div>

@@ -32,21 +32,21 @@ const FOOTER_COLUMNS = [
     id: "education",
     title: "Education & Care",
     links: [
-      { label: "Diamond Shape Guide", href: "/#diamond-shapes" },
-      { label: "GIA & IGI Grading", href: "/diamonds" },
-      { label: "Lifetime Warranty", href: "/#trust-pillars" },
-      { label: "Insured Shipping & Returns", href: "/checkout" },
-      { label: "Complimentary Resizing", href: "/design-lab" },
+      { label: "Ring Size Guide", href: "/size-guide" },
+      { label: "GIA & IGI Grading FAQ", href: "/faq" },
+      { label: "Insured Shipping & Returns", href: "/shipping" },
+      { label: "Lifetime Warranty & Upgrades", href: "/shipping" },
+      { label: "Complimentary Resizing", href: "/size-guide" },
     ],
   },
   {
     id: "company",
     title: "Maison AUREA",
     links: [
+      { label: "Contact Gemologist Concierge", href: "/contact" },
       { label: "Our Sustainability Mission", href: "/#brand-mission" },
-      { label: "Showroom Appointments", href: "/#showroom" },
+      { label: "Showroom Appointments", href: "/contact" },
       { label: "Press & Verified Reviews", href: "/#social-proof" },
-      { label: "Conflict-Free Sourcing", href: "/#brand-mission" },
       { label: "360° Ring Studio", href: "/product/solitaire-ring" },
     ],
   },
@@ -163,7 +163,13 @@ export function Footer() {
               </form>
             )}
 
-            <div className="flex items-center gap-3 pt-1 text-xs text-theme-emerald-fg/85">
+            <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-theme-emerald-fg/85">
+              <Link
+                href="/contact"
+                className="min-h-[44px] inline-flex items-center px-1.5 hover:text-theme-champagne-soft transition-colors"
+              >
+                WhatsApp &amp; Concierge
+              </Link>
               <a
                 href="https://instagram.com"
                 target="_blank"
@@ -179,14 +185,6 @@ export function Footer() {
                 className="min-h-[44px] inline-flex items-center px-1.5 hover:text-theme-champagne-soft transition-colors"
               >
                 Pinterest
-              </a>
-              <a
-                href="https://youtube.com"
-                target="_blank"
-                rel="noreferrer"
-                className="min-h-[44px] inline-flex items-center px-1.5 hover:text-theme-champagne-soft transition-colors"
-              >
-                YouTube
               </a>
             </div>
           </div>
@@ -248,17 +246,20 @@ export function Footer() {
           </p>
         </Reveal>
 
-        <div className="pt-6 border-t border-theme-accent/20 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 text-xs text-theme-emerald-fg/75">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span>&copy; 2026 AUREA Fine Jewellery. All rights reserved.</span>
-            <Link href="/#trust-pillars" className="min-h-[44px] inline-flex items-center px-1 hover:text-theme-accent transition-colors">
+        <div className="pt-6 border-t border-theme-accent/20 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 text-xs text-theme-emerald-fg/80">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <span>&copy; 2026 AUREA Fine Jewellery · BIS Hallmarked &amp; GIA/IGI Certified · Insured Global Transit</span>
+            <Link href="/privacy" className="min-h-[44px] inline-flex items-center px-1 hover:text-theme-accent transition-colors">
               Privacy Policy
             </Link>
-            <Link href="/#trust-pillars" className="min-h-[44px] inline-flex items-center px-1 hover:text-theme-accent transition-colors">
+            <Link href="/terms" className="min-h-[44px] inline-flex items-center px-1 hover:text-theme-accent transition-colors">
               Terms of Use
             </Link>
-            <Link href="/#trust-pillars" className="min-h-[44px] inline-flex items-center px-1 hover:text-theme-accent transition-colors">
-              Accessibility
+            <Link href="/faq" className="min-h-[44px] inline-flex items-center px-1 hover:text-theme-accent transition-colors">
+              FAQ
+            </Link>
+            <Link href="/contact" className="min-h-[44px] inline-flex items-center px-1 hover:text-theme-accent transition-colors">
+              Contact
             </Link>
           </div>
 

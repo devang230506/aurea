@@ -68,9 +68,9 @@ const STANDARD_COLUMNS = (baseHref: string): MegaMenuColumn[] => [
   {
     heading: "Guides",
     links: [
-      { label: "Ring Size Guide", href: "/design-lab" },
-      { label: "4Cs & GIA Grading", href: "/diamonds" },
-      { label: "Natural vs. Lab-Grown", href: "/#diamond-types" },
+      { label: "Ring Size Guide", href: "/size-guide" },
+      { label: "4Cs & GIA Grading FAQ", href: "/faq" },
+      { label: "Insured Shipping & Warranty", href: "/shipping" },
     ],
   },
   {
