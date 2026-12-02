@@ -1,5 +1,6 @@
 // CMS-ready typed content config for the AUREA Emerald & Ivory storefront.
 // All copy, offers, categories, tiles, and editorial collections are driven from here.
+import { DIAMOND_SHAPES } from "./shapes";
 
 export interface MegaMenuColumn {
   heading: string;
@@ -163,18 +164,7 @@ export const CATEGORY_PHOTO_TILES = [
   { title: "Rings", href: "/#ring-styles", image: PROMO_IMAGES.halo },
 ] as const;
 
-export const LOOSE_STONE_SHAPES = [
-  { id: "Round", label: "Round", facetNote: "58 Facets · Maximum Fire", queryShape: "Round" },
-  { id: "Oval", label: "Oval", facetNote: "Brilliant · Finger-Flattering", queryShape: "Oval" },
-  { id: "Emerald", label: "Emerald", facetNote: "Step Cut · Hall of Mirrors", queryShape: "Emerald" },
-  { id: "Cushion", label: "Cushion", facetNote: "Pillow · Vintage Romance", queryShape: "Cushion" },
-  { id: "Princess", label: "Princess", facetNote: "Square · Architectural", queryShape: "Princess" },
-  { id: "Pear", label: "Pear", facetNote: "Teardrop · Graceful Taper", queryShape: "Pear" },
-  { id: "Radiant", label: "Radiant", facetNote: "70 Facets · Crushed Ice", queryShape: "Radiant" },
-  { id: "Marquise", label: "Marquise", facetNote: "Navette · Regal Silhouette", queryShape: "Marquise" },
-  { id: "Asscher", label: "Asscher", facetNote: "Octagonal · Art Deco", queryShape: "Asscher" },
-  { id: "Heart", label: "Heart", facetNote: "Symmetrical · Bespoke Symbol", queryShape: "Heart" },
-] as const;
+export const LOOSE_STONE_SHAPES = DIAMOND_SHAPES;
 
 export const SEASONAL_OFFER_BANNER = {
   eyebrow: "Seasonal Atelier Event",

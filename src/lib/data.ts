@@ -1,3 +1,5 @@
+import { CANONICAL_SHAPE_IDS } from "./shapes";
+
 export interface Diamond {
   id: string;
   type: "Natural" | "Lab-Grown";
@@ -74,8 +76,19 @@ export const DIAMONDS: Diamond[] = [
   { id: "D018", type: "Lab-Grown", shape: "Round", carat: 5.12, color: "D", clarity: "VVS1", cut: "Ideal", cert: "GSI", certNo: "GSI-992014", price: 7900, compareAt: 11800, measurements: "11.05 x 11.08 x 6.72", lwRatio: 1.00, table: 57, depth: 60.8, polish: "Excellent", symmetry: "Excellent", fluorescence: "None", returnable: true, crazyDeal: true, badge: "Rare Carat Ideal", image: DIAMOND_IMAGES.round2 },
 ];
 
-export const SHAPES = ["Round", "Oval", "Pear", "Emerald", "Radiant", "Marquise", "Cushion", "Princess", "Asscher", "Heart", "Kite", "Hexagonal"];
-export const SHAPE_ICONS: Record<string, string> = { Round: "○", Oval: "⬭", Cushion: "▢", Emerald: "▯", Princess: "◇", Marquise: "◊", Pear: "💧", Radiant: "▭", Asscher: "⧈", Heart: "♡", Kite: "◈", Hexagonal: "⬡" };
+export const SHAPES = CANONICAL_SHAPE_IDS;
+export const SHAPE_ICONS: Record<string, string> = {
+  Round: "○",
+  Oval: "⬭",
+  Cushion: "▢",
+  Emerald: "▯",
+  Princess: "◇",
+  Marquise: "◊",
+  Pear: "◈",
+  Radiant: "▭",
+  Asscher: "⧈",
+  Heart: "♡",
+};
 export const COLORS = ["K", "J", "I", "H", "G", "F", "E", "D"];
 export const CLARITIES = ["SI2", "SI1", "VS2", "VS1", "VVS2", "VVS1", "IF", "FL"];
 export const CUTS = ["Fair", "Good", "Very Good", "Excellent", "Ideal"];

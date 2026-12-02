@@ -227,6 +227,30 @@
     scrollbar-width: none;
   }
 
+  .shape-scroll-mask {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 24px, black calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, black 24px, black calc(100% - 24px), transparent 100%);
+  }
+
+  @supports (animation-timeline: view()) {
+    .scroll-reveal-css {
+      animation: cssViewFadeUp both linear;
+      animation-timeline: view();
+      animation-range: entry 8% cover 26%;
+    }
+  }
+
+  @keyframes cssViewFadeUp {
+    from {
+      opacity: 0.72;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
   .metal-yg {
     background: linear-gradient(135deg, #f5e6a0 0%, #d4b85c 50%, #c4a03c 100%);
   }
