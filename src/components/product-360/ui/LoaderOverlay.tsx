@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 interface LoaderOverlayProps {
   visible: boolean;
   progress?: number;
@@ -10,12 +12,14 @@ export function LoaderOverlay({ visible, progress = 0, poster }: LoaderOverlayPr
   if (!visible) return null;
 
   return (
-    <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-bg-alt/90 backdrop-blur-sm transition-opacity">
+    <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-bg-alt/90 transition-opacity">
       {poster && (
-        <img
+        <Image
           src={poster}
           alt="Loading 360° preview"
-          className="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none"
+          fill
+          sizes="(max-width: 768px) 92vw, 560px"
+          className="object-cover opacity-25 pointer-events-none"
         />
       )}
       <div className="relative z-10 flex flex-col items-center gap-3 px-6 py-4 bg-theme-surface/95 rounded-2xl border border-theme-border shadow-sm">

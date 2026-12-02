@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { Diamond } from "@/lib/data";
 import { formatPrice, badgeClass, cn, type CurrencyCode } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
@@ -38,11 +39,13 @@ export function DiamondCard({
         onClick={onViewDetails}
         className="aspect-[4/3] relative bg-theme-emerald overflow-hidden cursor-pointer"
       >
-        <img
+        <Image
           src={diamond.image}
-          alt={`${diamond.carat.toFixed(2)} Carat ${diamond.shape} Diamond`}
+          alt={`${diamond.carat.toFixed(2)} Carat ${diamond.shape} ${diamond.type} Diamond`}
+          fill
           loading="lazy"
-          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 31vw"
+          className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15 pointer-events-none" />
 
@@ -59,10 +62,10 @@ export function DiamondCard({
 
         <span
           className={cn(
-            "absolute top-3 right-3 px-2.5 py-1 text-[10px] font-semibold tracking-wider uppercase rounded-full border backdrop-blur-sm",
+            "absolute top-3 right-3 px-2.5 py-1 text-[10px] font-semibold tracking-wider uppercase rounded-full border",
             diamond.type === "Natural"
-              ? "bg-theme-champagne-soft/95 text-theme-accent-fg border-theme-accent"
-              : "bg-theme-emerald/90 text-theme-emerald-fg border-theme-accent/40"
+              ? "bg-theme-champagne-soft text-theme-accent-fg border-theme-accent"
+              : "bg-theme-emerald text-theme-emerald-fg border-theme-accent/40"
           )}
         >
           {diamond.type}

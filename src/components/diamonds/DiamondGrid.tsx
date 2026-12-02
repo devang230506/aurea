@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { Fragment } from "react";
 import { Diamond } from "@/lib/data";
 import { DiamondCard } from "./DiamondCard";
@@ -84,9 +85,12 @@ export function DiamondGrid({
                     >
                       <td className="py-3.5 px-5 font-medium">
                         <div className="flex items-center gap-3">
-                          <img
+                          <Image
                             src={d.image}
-                            alt={d.shape}
+                            alt={`${d.carat.toFixed(2)} ct ${d.shape} diamond`}
+                            width={32}
+                            height={32}
+                            loading="lazy"
                             className="w-8 h-8 rounded-lg object-cover border border-line/40 flex-shrink-0"
                           />
                           <div>
@@ -132,9 +136,12 @@ export function DiamondGrid({
                         <td colSpan={7} className="p-6 border-t border-line">
                           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 flex-1">
-                              <img
+                              <Image
                                 src={d.image}
-                                alt={`${d.carat}ct ${d.shape}`}
+                                alt={`${d.carat.toFixed(2)}ct ${d.shape} diamond`}
+                                width={96}
+                                height={96}
+                                loading="lazy"
                                 className="w-24 h-24 rounded-xl object-cover border border-line flex-shrink-0"
                               />
                               <div className="space-y-3 flex-1">

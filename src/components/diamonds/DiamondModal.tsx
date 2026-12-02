@@ -1,10 +1,11 @@
 "use client";
 import { Fragment } from "react";
+import Image from "next/image";
 import { Diamond } from "@/lib/data";
 import { Dialog } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { formatPrice, badgeClass, cn } from "@/lib/utils";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Lock, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 
 interface DiamondModalProps {
   diamond: Diamond | null;
@@ -20,10 +21,12 @@ export function DiamondModal({ diamond, onClose, onDiamondOnly, onCustomize }: D
     <Dialog open={true} onClose={onClose} title={`${diamond.carat.toFixed(2)} ct ${diamond.shape} ${diamond.type}`}>
       <div className="space-y-6">
         <div className="aspect-[4/3] relative bg-bg-alt bg-diamond-placeholder rounded-xl overflow-hidden border border-line/60">
-          <img
+          <Image
             src={diamond.image}
-            alt={`${diamond.carat.toFixed(2)} Carat ${diamond.shape} Diamond`}
-            className="w-full h-full object-cover"
+            alt={`${diamond.carat.toFixed(2)} Carat ${diamond.shape} ${diamond.type} Diamond`}
+            fill
+            sizes="(max-width: 640px) 90vw, 520px"
+            className="object-cover"
           />
         </div>
 
@@ -40,9 +43,15 @@ export function DiamondModal({ diamond, onClose, onDiamondOnly, onCustomize }: D
             )}
           </div>
           <div className="flex flex-wrap gap-2 pt-2 border-t border-line">
-            {["📜 Certified", "🔒 Secure Payment", "🚚 Free Shipping", "↩️ 30-Day Returns"].map((t, i) => (
-              <span key={i} className="flex items-center gap-1.5 text-xs text-ink-soft px-3 py-1.5 bg-bg-alt rounded-full">
-                {t}
+            {[
+              { icon: ShieldCheck, label: "Certified Dossier" },
+              { icon: Lock, label: "Secure Payment" },
+              { icon: Truck, label: "Insured Shipping" },
+              { icon: RotateCcw, label: "30-Day Returns" },
+            ].map(({ icon: Icon, label }) => (
+              <span key={label} className="inline-flex items-center gap-1.5 text-xs text-ink-soft px-3 py-1.5 bg-bg-alt rounded-full">
+                <Icon className="w-3.5 h-3.5 text-theme-accent-text" aria-hidden="true" />
+                <span>{label}</span>
               </span>
             ))}
           </div>

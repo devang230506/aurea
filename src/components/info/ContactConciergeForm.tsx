@@ -66,21 +66,31 @@ export function ContactConciergeForm() {
       </div>
 
       <div className="grid sm:grid-cols-2 gap-4">
-        <Input
-          label="Full Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Elena Vance"
-          required
-        />
-        <Input
-          label="Email Address"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="elena@example.com"
-          required
-        />
+        <div>
+          <label htmlFor="concierge-name" className="block text-xs font-semibold uppercase tracking-[0.1em] text-theme-soft mb-1.5">
+            Full Name
+          </label>
+          <Input
+            id="concierge-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Elena Vance"
+            required
+          />
+        </div>
+        <div>
+          <label htmlFor="concierge-email" className="block text-xs font-semibold uppercase tracking-[0.1em] text-theme-soft mb-1.5">
+            Email Address
+          </label>
+          <Input
+            id="concierge-email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="elena@example.com"
+            required
+          />
+        </div>
       </div>
 
       <div>
