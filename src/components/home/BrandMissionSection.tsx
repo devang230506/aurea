@@ -8,7 +8,7 @@ import { MISSION_SLIDES } from "@/lib/emerald-content";
 import { useViewportVisibility } from "@/lib/hooks/useViewportVisibility";
 import { useDeviceCapability } from "@/lib/hooks/useDeviceCapability";
 import { TiltCard } from "@/components/motion/TiltCard";
-import { FacetCornerOrnaments, GoldHairline } from "@/components/ui/SignatureElements";
+import { EditorialSectionHeader, FacetCornerOrnaments, GoldHairline } from "@/components/ui/SignatureElements";
 import { cn } from "@/lib/utils";
 
 const MISSION_WORDS =
@@ -16,7 +16,7 @@ const MISSION_WORDS =
     " "
   );
 
-export function BrandMissionSection() {
+export function BrandMissionSection({ sectionNumber = "09" }: { sectionNumber?: string }) {
   const { ref: sectionRef, isActive } = useViewportVisibility<HTMLElement>("150px");
   const { reducedMotion } = useDeviceCapability();
   const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -33,12 +33,12 @@ export function BrandMissionSection() {
         if (!el) return;
         const rect = el.getBoundingClientRect();
         const vh = window.innerHeight || 800;
-        const progress = Math.min(1, Math.max(0, (vh * 0.82 - rect.top) / (vh * 0.55)));
+        const progress = Math.min(1, Math.max(0, (vh * 0.85 - rect.top) / (vh * 0.5)));
         const activeCount = Math.round(progress * MISSION_WORDS.length);
 
         wordRefs.current.forEach((span, idx) => {
           if (!span) return;
-          span.style.opacity = idx < activeCount ? "1" : "0.28";
+          span.style.opacity = idx < activeCount ? "1" : "0.68";
         });
       });
     };
@@ -62,31 +62,29 @@ export function BrandMissionSection() {
     >
       <div className="max-w-container mx-auto px-4 sm:px-6 space-y-12">
         <div className="max-w-4xl">
-          <div className="flex items-center gap-3 mb-3">
-            <span className="font-serif italic text-base text-theme-accent tabular-nums">09</span>
-            <span aria-hidden="true" className="inline-block w-6 h-px bg-theme-accent/60" />
-            <span className="font-sans text-fluid-label font-semibold uppercase tracking-[0.14em] text-theme-accent">
-              Our Mission &amp; Provenance
-            </span>
-          </div>
-
-          <h2
-            id="mission-heading"
-            className="font-serif text-[clamp(1.85rem,3.6vw,3.15rem)] leading-[1.14] font-normal mt-3 text-balance"
-          >
-            {MISSION_WORDS.map((word, idx) => (
-              <span
-                key={`${word}-${idx}`}
-                ref={(el) => {
-                  wordRefs.current[idx] = el;
-                }}
-                style={{ opacity: reducedMotion ? 1 : 0.28 }}
-                className="inline-block mr-[0.26em] transition-opacity duration-300"
-              >
-                {word}
-              </span>
-            ))}
-          </h2>
+          <EditorialSectionHeader
+            number={sectionNumber}
+            eyebrow="Our Mission & Provenance"
+            headingId="mission-heading"
+            dark
+            className="mb-4"
+            title={
+              <>
+                {MISSION_WORDS.map((word, idx) => (
+                  <span
+                    key={`${word}-${idx}`}
+                    ref={(el) => {
+                      wordRefs.current[idx] = el;
+                    }}
+                    style={{ opacity: 1 }}
+                    className="inline-block mr-[0.26em] transition-opacity duration-200"
+                  >
+                    {word}
+                  </span>
+                ))}
+              </>
+            }
+          />
         </div>
 
         <GoldHairline />

@@ -8,16 +8,9 @@ import { cn } from "@/lib/utils";
  * Animated 1px champagne hairline divider that draws in horizontally on scroll.
  */
 export function GoldHairline({ className }: { className?: string }) {
-  const { ref, isInView } = useRevealOnScroll<HTMLDivElement>();
-
   return (
-    <div ref={ref} className={cn("w-full overflow-hidden", className)} aria-hidden="true">
-      <div
-        className={cn(
-          "h-px w-full bg-gradient-to-r from-theme-accent/80 via-theme-champagne-soft/60 to-transparent origin-left transition-transform duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
-          isInView ? "scale-x-100" : "scale-x-0"
-        )}
-      />
+    <div className={cn("w-full overflow-hidden", className)} aria-hidden="true">
+      <div className="h-px w-full bg-gradient-to-r from-theme-accent/80 via-theme-champagne-soft/60 to-transparent" />
     </div>
   );
 }

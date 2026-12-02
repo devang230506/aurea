@@ -4,21 +4,45 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { GIFTING_CATEGORIES, GIFTING_PRICE_PILLS } from "@/lib/emerald-content";
+import { MILESTONE_OCCASIONS_FALLBACK } from "@/lib/homepage-sections";
 import { Reveal } from "@/components/motion/Reveal";
 import { TiltCard } from "@/components/motion/TiltCard";
 import { EditorialSectionHeader } from "@/components/ui/SignatureElements";
 
-export function GiftingSection() {
+const MIN_ITEMS = 3;
+
+export function GiftingSection({ sectionNumber = "05" }: { sectionNumber?: string }) {
+  const items =
+    GIFTING_CATEGORIES.length >= MIN_ITEMS
+      ? GIFTING_CATEGORIES.map((g) => ({
+          title: g.title,
+          desc: g.desc,
+          href: g.href,
+          image: g.image,
+          alt: `${g.title} — ${g.desc}`,
+        }))
+      : MILESTONE_OCCASIONS_FALLBACK.map((m) => ({
+          title: m.title,
+          desc: m.desc,
+          href: m.href,
+          image: m.image,
+          alt: m.alt,
+        }));
+
+  if (items.length < MIN_ITEMS) {
+    return null;
+  }
+
   return (
     <section
       id="gifting"
       aria-labelledby="gifting-heading"
-      className="py-section-y bg-theme-surface text-theme-text border-b border-theme-border"
+      className="py-12 sm:py-16 bg-theme-surface text-theme-text border-b border-theme-border"
     >
       <div className="max-w-container mx-auto px-4 sm:px-6">
-        <Reveal variant="line-mask">
+        <Reveal>
           <EditorialSectionHeader
-            number="05"
+            number={sectionNumber}
             eyebrow="Milestone Jewellery"
             headingId="gifting-heading"
             title={
@@ -44,8 +68,8 @@ export function GiftingSection() {
         </Reveal>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {GIFTING_CATEGORIES.map((gift, idx) => (
-            <Reveal key={gift.title} variant="diamond-mask" delay={idx * 50}>
+          {items.map((gift, idx) => (
+            <Reveal key={gift.title} delay={idx * 35}>
               <TiltCard maxTilt={4} className="rounded-card">
                 <Link
                   href={gift.href}
@@ -54,10 +78,10 @@ export function GiftingSection() {
                   <div className="relative aspect-square w-full overflow-hidden bg-theme-elevated">
                     <Image
                       src={gift.image}
-                      alt={gift.title}
+                      alt={gift.alt}
                       fill
                       sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 25vw"
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     />
                   </div>
                   <div className="p-5 flex items-start justify-between gap-2">

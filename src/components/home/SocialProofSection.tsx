@@ -9,19 +9,19 @@ import { TiltCard } from "@/components/motion/TiltCard";
 import { EditorialSectionHeader } from "@/components/ui/SignatureElements";
 import { cn } from "@/lib/utils";
 
-export function SocialProofSection() {
+export function SocialProofSection({ sectionNumber = "10" }: { sectionNumber?: string }) {
   const pressItems = [...SOCIAL_PROOF_ITEMS, ...SOCIAL_PROOF_ITEMS];
 
   return (
     <section
       id="social-proof"
       aria-labelledby="social-proof-heading"
-      className="py-section-y bg-theme-bg facet-pattern-light text-theme-text overflow-hidden"
+      className="py-12 sm:py-16 bg-theme-bg facet-pattern-light text-theme-text overflow-hidden"
     >
       <div className="max-w-container mx-auto px-4 sm:px-6 mb-4">
         <Reveal variant="slide-right">
           <EditorialSectionHeader
-            number="10"
+            number={sectionNumber}
             eyebrow="Featured Press & Verified Stories"
             headingId="social-proof-heading"
             title={

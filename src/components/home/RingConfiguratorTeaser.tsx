@@ -148,7 +148,7 @@ function LiveRingMesh({
   );
 }
 
-export function RingConfiguratorTeaser() {
+export function RingConfiguratorTeaser({ sectionNumber = "06" }: { sectionNumber?: string }) {
   const { add, openDrawer } = useCart();
   const { ref, hasEntered, isActive } = useViewportVisibility<HTMLDivElement>("250px");
   const { isMobile, isLowPower } = useDeviceCapability();
@@ -225,7 +225,7 @@ export function RingConfiguratorTeaser() {
     >
       <div className="max-w-container mx-auto px-4 sm:px-6">
         <EditorialSectionHeader
-          number="06"
+          number={sectionNumber}
           eyebrow="3D Atelier Studio"
           headingId="configurator-heading"
           title={

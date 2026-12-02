@@ -145,7 +145,7 @@ function ShapeTile({
   );
 }
 
-export function ShapeDiscovery() {
+export function ShapeDiscovery({ sectionNumber = "02" }: { sectionNumber?: string }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [focusedShape, setFocusedShape] = useState<string>("Round");
 
@@ -165,7 +165,7 @@ export function ShapeDiscovery() {
       <div className="max-w-container mx-auto px-4 sm:px-6">
         <Reveal variant="slide-left">
           <EditorialSectionHeader
-            number="02"
+            number={sectionNumber}
             eyebrow="Certified Loose Stones"
             headingId="shape-heading"
             className="mb-7"

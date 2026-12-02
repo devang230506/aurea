@@ -8,16 +8,16 @@ import { Reveal } from "@/components/motion/Reveal";
 import { TiltCard } from "@/components/motion/TiltCard";
 import { EditorialSectionHeader, FacetCornerOrnaments } from "@/components/ui/SignatureElements";
 
-export function ShowroomSection() {
+export function ShowroomSection({ sectionNumber = "07" }: { sectionNumber?: string }) {
   return (
     <section
       id="showroom"
       aria-labelledby="showroom-heading"
-      className="py-section-y bg-theme-emerald facet-pattern-emerald emerald-aura-bg text-theme-emerald-fg border-b border-theme-accent/25"
+      className="py-12 sm:py-16 bg-theme-emerald facet-pattern-emerald emerald-aura-bg text-theme-emerald-fg border-b border-theme-accent/25"
     >
       <div className="max-w-container mx-auto px-4 sm:px-6">
         <EditorialSectionHeader
-          number="07"
+          number={sectionNumber}
           eyebrow={SHOWROOM_CONTENT.eyebrow}
           headingId="showroom-heading"
           dark

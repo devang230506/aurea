@@ -154,14 +154,14 @@ export const HERO_CAMPAIGN = {
 };
 
 export const CATEGORY_PHOTO_TILES = [
-  { title: "Engagement", href: "/design-lab", image: PROMO_IMAGES.ring },
-  { title: "Women's Wedding", href: "/design-lab", image: PROMO_IMAGES.pave },
-  { title: "Men's Wedding", href: "/design-lab", image: "https://images.unsplash.com/photo-1584115838497-f317f7455abe?auto=format&fit=crop&w=800&q=85" },
-  { title: "Gemstone", href: "/diamonds?shape=Emerald", image: PROMO_IMAGES.gemstone },
-  { title: "Earrings", href: "/#editorial-carousel", image: PROMO_IMAGES.earrings },
-  { title: "Necklaces", href: "/#editorial-carousel", image: PROMO_IMAGES.necklace },
-  { title: "Bracelets", href: "/#editorial-carousel", image: PROMO_IMAGES.bracelet },
-  { title: "Rings", href: "/#ring-styles", image: PROMO_IMAGES.halo },
+  { title: "Engagement", href: "/design-lab?head=hidden-halo", image: PROMO_IMAGES.ring },
+  { title: "Women's Wedding", href: "/diamonds?occasion=wedding", image: PROMO_IMAGES.pave },
+  { title: "Men's Wedding", href: "/design-lab?metal=platinum&w=5", image: "https://images.unsplash.com/photo-1584115838497-f317f7455abe?auto=format&fit=crop&w=800&q=85" },
+  { title: "Gemstone", href: "/diamonds?category=gemstone", image: PROMO_IMAGES.gemstone },
+  { title: "Earrings", href: "/diamonds?category=earrings", image: PROMO_IMAGES.earrings },
+  { title: "Necklaces", href: "/diamonds?category=necklaces", image: PROMO_IMAGES.necklace },
+  { title: "Bracelets", href: "/diamonds?category=bracelets", image: PROMO_IMAGES.bracelet },
+  { title: "Rings", href: "/diamonds?category=rings", image: PROMO_IMAGES.halo },
 ] as const;
 
 export const LOOSE_STONE_SHAPES = DIAMOND_SHAPES;
@@ -185,16 +185,16 @@ export const ENGAGEMENT_RING_STYLES = [
 ] as const;
 
 export const GIFTING_CATEGORIES = [
-  { title: "Anniversary Bands", desc: "Stackable pavé & eternity silhouettes", href: "/design-lab", image: PROMO_IMAGES.pave },
-  { title: "Everyday Studs & Hoops", desc: "Luminous 14K & 18K essentials", href: "/#editorial-carousel", image: PROMO_IMAGES.earrings },
-  { title: "Tennis Bracelets", desc: "Fluid bezel & four-prong brilliance", href: "/#editorial-carousel", image: PROMO_IMAGES.bracelet },
-  { title: "Pendant Necklaces", desc: "Solitaire drops & heirloom lockets", href: "/#editorial-carousel", image: PROMO_IMAGES.necklace },
+  { title: "Engagement Milestones", desc: "GIA & IGI center stones ready for bespoke setting", href: "/diamonds?occasion=engagement", image: PROMO_IMAGES.ring },
+  { title: "Anniversary Bands & Drops", desc: "Stackable pavé & radiant heirloom silhouettes", href: "/diamonds?occasion=anniversary", image: PROMO_IMAGES.pave },
+  { title: "Birth & Push Presents", desc: "Pear drops & keepsake stones crafted in 18K gold", href: "/diamonds?occasion=birth", image: PROMO_IMAGES.necklace },
+  { title: "Wedding Day Signatures", desc: "Classic matched diamond accents for the ceremony", href: "/diamonds?occasion=wedding", image: PROMO_IMAGES.earrings },
 ] as const;
 
 export const GIFTING_PRICE_PILLS = [
-  { label: "Under $250", href: "/diamonds" },
-  { label: "Under $500", href: "/diamonds" },
-  { label: "Under $1,000", href: "/diamonds" },
+  { label: "Under $500", href: "/diamonds?priceMax=500" },
+  { label: "Under $1,000", href: "/diamonds?priceMax=1000" },
+  { label: "Under $2,000", href: "/diamonds?priceMax=2000" },
 ] as const;
 
 export const SHOWROOM_CONTENT = {

@@ -21,17 +21,17 @@ function PillarIcon({ icon }: { icon: (typeof TRUST_PILLARS)[number]["icon"] }) 
   }
 }
 
-export function TrustPillarsSection() {
+export function TrustPillarsSection({ sectionNumber = "08" }: { sectionNumber?: string }) {
   return (
     <section
       id="trust-pillars"
       aria-labelledby="trust-pillars-heading"
-      className="py-section-y bg-theme-surface text-theme-text border-b border-theme-border"
+      className="py-12 sm:py-16 bg-theme-surface text-theme-text border-b border-theme-border"
     >
       <div className="max-w-container mx-auto px-4 sm:px-6">
         <Reveal variant="scale-fade">
           <EditorialSectionHeader
-            number="08"
+            number={sectionNumber}
             eyebrow="The AUREA Standard"
             headingId="trust-pillars-heading"
             title={

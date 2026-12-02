@@ -4,21 +4,43 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CATEGORY_PHOTO_TILES } from "@/lib/emerald-content";
+import { CURATED_SILHOUETTES_FALLBACK } from "@/lib/homepage-sections";
 import { Reveal } from "@/components/motion/Reveal";
 import { TiltCard } from "@/components/motion/TiltCard";
 import { EditorialSectionHeader } from "@/components/ui/SignatureElements";
 import { cn } from "@/lib/utils";
 
-export function CategoryPhotoGrid() {
+const MIN_ITEMS = 4;
+
+export function CategoryPhotoGrid({ sectionNumber = "01" }: { sectionNumber?: string }) {
+  const tiles =
+    CATEGORY_PHOTO_TILES.length >= MIN_ITEMS
+      ? CATEGORY_PHOTO_TILES.map((c) => ({
+          title: c.title,
+          href: c.href,
+          image: c.image,
+          alt: `${c.title} fine diamond jewellery`,
+        }))
+      : CURATED_SILHOUETTES_FALLBACK.map((c) => ({
+          title: c.title,
+          href: c.href,
+          image: c.image,
+          alt: c.alt,
+        }));
+
+  if (tiles.length < MIN_ITEMS) {
+    return null;
+  }
+
   return (
     <section
       id="shop-by-category"
       aria-labelledby="category-heading"
-      className="py-section-y bg-theme-bg facet-pattern-light text-theme-text border-b border-theme-border"
+      className="py-12 sm:py-16 bg-theme-bg facet-pattern-light text-theme-text border-b border-theme-border"
     >
       <div className="max-w-container mx-auto px-4 sm:px-6">
         <EditorialSectionHeader
-          number="01"
+          number={sectionNumber}
           eyebrow="Curated Silhouettes"
           headingId="category-heading"
           title={
@@ -39,10 +61,10 @@ export function CategoryPhotoGrid() {
         />
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-          {CATEGORY_PHOTO_TILES.map((cat, idx) => {
+          {tiles.map((cat, idx) => {
             const isArched = idx % 2 === 0;
             return (
-              <Reveal key={cat.title} variant="diamond-mask" delay={idx * 45}>
+              <Reveal key={cat.title} delay={idx * 30}>
                 <TiltCard maxTilt={4.5} className={isArched ? "arch-frame" : "rounded-card"}>
                   <Link
                     href={cat.href}
@@ -54,10 +76,10 @@ export function CategoryPhotoGrid() {
                     <div className="relative aspect-[4/5] w-full overflow-hidden bg-theme-elevated">
                       <Image
                         src={cat.image}
-                        alt={cat.title}
+                        alt={cat.alt}
                         fill
                         sizes="(max-width: 768px) 46vw, 25vw"
-                        className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+                        className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
                       />
                       <div
                         aria-hidden="true"

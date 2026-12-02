@@ -195,7 +195,7 @@ function StyleCard({
   );
 }
 
-export function PopularStylesSection() {
+export function PopularStylesSection({ sectionNumber = "03" }: { sectionNumber?: string }) {
   const { add, openDrawer } = useCart();
   const [wishlist, setWishlist] = useState<Record<string, boolean>>({});
   const [burstId, setBurstId] = useState<string | null>(null);
@@ -278,7 +278,7 @@ export function PopularStylesSection() {
       <div className="max-w-container mx-auto px-4 sm:px-6">
         <Reveal variant="clip-wipe">
           <EditorialSectionHeader
-            number="03"
+            number={sectionNumber}
             eyebrow="Atelier Edit"
             headingId="editorial-carousel-heading"
             title={

@@ -9,7 +9,7 @@ import { TiltCard } from "@/components/motion/TiltCard";
 import { EditorialSectionHeader } from "@/components/ui/SignatureElements";
 import { cn } from "@/lib/utils";
 
-export function RingStylesSection() {
+export function RingStylesSection({ sectionNumber = "04" }: { sectionNumber?: string }) {
   const featuredStyles = ENGAGEMENT_RING_STYLES.slice(0, 2);
   const signatureStyles = ENGAGEMENT_RING_STYLES.slice(2);
 
@@ -17,12 +17,12 @@ export function RingStylesSection() {
     <section
       id="ring-styles"
       aria-labelledby="ring-styles-heading"
-      className="py-section-y bg-theme-bg facet-pattern-light text-theme-text border-b border-theme-border"
+      className="py-12 sm:py-16 bg-theme-bg facet-pattern-light text-theme-text border-b border-theme-border"
     >
       <div className="max-w-container mx-auto px-4 sm:px-6">
         <Reveal variant="word-blur">
           <EditorialSectionHeader
-            number="04"
+            number={sectionNumber}
             eyebrow="Engagement Ring Settings"
             headingId="ring-styles-heading"
             title={

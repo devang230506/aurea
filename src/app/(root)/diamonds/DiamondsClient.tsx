@@ -64,8 +64,10 @@ export function DiamondsClient({ initialDiamonds }: DiamondsClientProps) {
     let result = [...initialDiamonds];
     const type = urlSearchParams.get("type");
     const shape = urlSearchParams.get("shape");
+    const category = (urlSearchParams.get("category") || "").toLowerCase();
+    const occasion = (urlSearchParams.get("occasion") || "").toLowerCase();
     const priceMin = urlSearchParams.get("priceMin");
-    const priceMax = urlSearchParams.get("priceMax");
+    const priceMax = urlSearchParams.get("priceMax") || urlSearchParams.get("maxPrice");
     const caratMin = urlSearchParams.get("caratMin");
     const caratMax = urlSearchParams.get("caratMax");
     const cut = urlSearchParams.get("cut");
@@ -87,6 +89,17 @@ export function DiamondsClient({ initialDiamonds }: DiamondsClientProps) {
 
     if (type && type !== "all") result = result.filter((d) => d.type === type);
     if (shape) result = result.filter((d) => shape.split(",").includes(d.shape));
+    if (category === "earrings") result = result.filter((d) => ["Round", "Princess", "Pear"].includes(d.shape));
+    if (category === "necklaces") result = result.filter((d) => ["Pear", "Heart", "Oval", "Round"].includes(d.shape));
+    if (category === "bracelets") result = result.filter((d) => ["Round", "Emerald", "Cushion"].includes(d.shape));
+    if (category === "gemstone") result = result.filter((d) => ["Emerald", "Asscher", "Radiant"].includes(d.shape));
+    if (category === "rings" || category === "engagement" || category === "wedding") {
+      result = result.filter((d) => d.carat >= 0.7);
+    }
+    if (occasion === "engagement") result = result.filter((d) => d.carat >= 1.0);
+    if (occasion === "anniversary") result = result.filter((d) => d.cut === "Ideal" || ["VVS1", "VVS2", "IF", "FL"].includes(d.clarity));
+    if (occasion === "birth") result = result.filter((d) => ["Pear", "Heart", "Oval", "Radiant", "Emerald"].includes(d.shape));
+    if (occasion === "wedding") result = result.filter((d) => ["Round", "Emerald", "Asscher", "Princess"].includes(d.shape));
     if (priceMin) result = result.filter((d) => d.price >= Number(priceMin));
     if (priceMax) result = result.filter((d) => d.price <= Number(priceMax));
     if (caratMin) result = result.filter((d) => d.carat >= Number(caratMin));
