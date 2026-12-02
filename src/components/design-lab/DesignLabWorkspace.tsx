@@ -174,7 +174,7 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
       .then((data) => {
         if (active && Array.isArray(data?.diamonds)) setInventory(data.diamonds);
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => {
         if (active) setLoadingInventory(false);
       });
@@ -206,15 +206,11 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
     return `${window.location.origin}/design-lab?${sp.toString()}`;
   }, [config]);
 
-  const screenReaderSummary = `Current ring: ${
-    selectedDiamond ? `${selectedDiamond.carat} carat` : `${config.diamond.carat} carat`
-  } ${config.diamond.color} ${config.diamond.shape} diamond (${gemDimensions.lengthMm} by ${
-    gemDimensions.widthMm
-  } millimeters), ${config.head.style} head in ${config.head.metal} ${
-    config.head.metalColor ?? ""
-  }, ${config.band.widthMm} millimeter ${config.band.style} band in ${config.band.metal} ${
-    config.band.metalColor ?? ""
-  }, US size ${config.ringSize}. Total ${formatPrice(pricing.totalPrice)}.`;
+  const screenReaderSummary = `Current ring: ${selectedDiamond ? `${selectedDiamond.carat} carat` : `${config.diamond.carat} carat`
+    } ${config.diamond.color} ${config.diamond.shape} diamond (${gemDimensions.lengthMm} by ${gemDimensions.widthMm
+    } millimeters), ${config.head.style} head in ${config.head.metal} ${config.head.metalColor ?? ""
+    }, ${config.band.widthMm} millimeter ${config.band.style} band in ${config.band.metal} ${config.band.metalColor ?? ""
+    }, US size ${config.ringSize}. Total ${formatPrice(pricing.totalPrice)}.`;
 
   const updateConfig = (updater: (prev: RingDesignConfig) => RingDesignConfig) => {
     setConfig((prev) => validateDesignConfig(updater(prev)));
@@ -341,6 +337,7 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
               dims={gemDimensions}
               activeStep={activeStep}
               screenReaderSummary={screenReaderSummary}
+              onConfigChange={setConfig}
             />
           </ErrorBoundary>
         </div>
@@ -380,8 +377,8 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
                   className={cn(
                     "min-h-[44px] rounded-lg px-2 py-2 text-xs sm:text-sm font-medium border transition-all",
                     active
-                      ? "bg-ink text-white border-ink shadow-sm"
-                      : "bg-bg text-ink-soft border-line hover:border-gold hover:text-ink"
+                      ? "bg-theme-emerald text-theme-emerald-fg border-theme-accent shadow-sm"
+                      : "bg-theme-bg text-theme-soft border-theme-border hover:border-theme-accent hover:text-theme-text"
                   )}
                 >
                   {tab.label}
@@ -409,7 +406,7 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
                         }
                         className={cn(
                           "flex flex-col items-center justify-center gap-1.5 rounded-xl border p-3 transition-all min-h-[84px]",
-                          selected ? "border-ink bg-ink/5 scale-[1.02]" : "border-line hover:border-gold"
+                          selected ? "border-theme-accent bg-theme-elevated scale-[1.02]" : "border-theme-border hover:border-theme-accent"
                         )}
                       >
                         <ShapeThumbSvg shape={shape} />
@@ -440,8 +437,8 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
                       className={cn(
                         "min-h-[44px] px-3 py-1.5 rounded-lg border font-sans text-xs tabular-nums transition-all",
                         config.diamond.carat === ct
-                          ? "bg-ink text-white border-ink"
-                          : "border-line bg-bg text-ink-soft hover:border-gold"
+                          ? "bg-theme-emerald text-theme-emerald-fg border-theme-accent"
+                          : "border-theme-border bg-theme-bg text-theme-soft hover:border-theme-accent"
                       )}
                     >
                       {ct.toFixed(2)}
@@ -464,7 +461,7 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
                         onClick={() => updateConfig((p) => ({ ...p, diamond: { ...p.diamond, color: c.id } }))}
                         className={cn(
                           "min-h-[44px] flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs font-medium transition-all",
-                          selected ? "border-ink bg-ink/5 scale-[1.02]" : "border-line hover:border-gold"
+                          selected ? "border-theme-accent bg-theme-elevated scale-[1.02]" : "border-theme-border hover:border-theme-accent"
                         )}
                       >
                         <svg viewBox="0 0 20 20" className="w-4 h-4 shrink-0" aria-hidden="true">
@@ -502,8 +499,8 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
                           !compat.compatible
                             ? "opacity-45 cursor-not-allowed bg-bg-alt border-line"
                             : selected
-                              ? "border-ink bg-ink/5 scale-[1.02]"
-                              : "border-line hover:border-gold"
+                              ? "border-theme-accent bg-theme-elevated scale-[1.02]"
+                              : "border-theme-border hover:border-theme-accent"
                         )}
                       >
                         <HeadThumbSvg style={h.id} />
@@ -533,7 +530,7 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
                         onClick={() => updateConfig((p) => ({ ...p, head: { ...p.head, metal: m } }))}
                         className={cn(
                           "min-h-[44px] px-3 py-1.5 rounded-lg border text-xs font-medium",
-                          config.head.metal === m ? "bg-ink text-white border-ink" : "border-line text-ink-soft"
+                          config.head.metal === m ? "bg-theme-emerald text-theme-emerald-fg border-theme-accent" : "border-theme-border text-theme-soft"
                         )}
                       >
                         {m}
@@ -559,8 +556,8 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
                             !compat.compatible
                               ? "opacity-40 cursor-not-allowed border-line"
                               : config.head.metalColor === c
-                                ? "border-ink bg-ink/5"
-                                : "border-line"
+                                ? "border-theme-accent bg-theme-elevated"
+                                : "border-theme-border"
                           )}
                         >
                           <span
@@ -586,7 +583,7 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
                         onClick={() => updateConfig((p) => ({ ...p, head: { ...p.head, sideType: t } }))}
                         className={cn(
                           "min-h-[44px] flex-1 rounded-lg border text-xs font-medium",
-                          config.head.sideType === t ? "bg-ink text-white border-ink" : "border-line"
+                          config.head.sideType === t ? "bg-theme-emerald text-theme-emerald-fg border-theme-accent" : "border-theme-border text-theme-text"
                         )}
                       >
                         {t}
@@ -606,7 +603,7 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
                         head: { ...p.head, sideColor: e.target.value as RingDesignConfig["head"]["sideColor"] },
                       }))
                     }
-                    className="w-full min-h-[44px] px-3 py-2 border border-line rounded-lg bg-white text-xs font-medium text-ink"
+                    className="w-full min-h-[44px] px-3 py-2 border border-theme-border rounded-lg bg-theme-surface text-xs font-medium text-theme-text"
                   >
                     {DIAMOND_COLORS.map((c) => (
                       <option key={c.id} value={c.id}>{c.label}</option>
@@ -634,7 +631,7 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
                         onClick={() => updateConfig((p) => ({ ...p, band: { ...p.band, style: b.id } }))}
                         className={cn(
                           "flex flex-col items-center gap-1 rounded-xl border p-2.5 text-center transition-all",
-                          selected ? "border-ink bg-ink/5 scale-[1.02]" : "border-line hover:border-gold"
+                          selected ? "border-theme-accent bg-theme-elevated scale-[1.02]" : "border-theme-border hover:border-theme-accent"
                         )}
                       >
                         <BandThumbSvg style={b.id} />
@@ -662,8 +659,8 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
                           !compat.compatible
                             ? "opacity-40 cursor-not-allowed border-line"
                             : config.band.widthMm === w
-                              ? "border-ink bg-ink/5"
-                              : "border-line hover:border-gold"
+                              ? "border-theme-accent bg-theme-elevated"
+                              : "border-theme-border hover:border-theme-accent"
                         )}
                       >
                         <WidthThumbSvg widthMm={w} />
@@ -685,7 +682,7 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
                         onClick={() => updateConfig((p) => ({ ...p, band: { ...p.band, metal: m } }))}
                         className={cn(
                           "min-h-[40px] px-2.5 py-1 rounded-lg border text-xs font-medium",
-                          config.band.metal === m ? "bg-ink text-white border-ink" : "border-line text-ink-soft"
+                          config.band.metal === m ? "bg-theme-emerald text-theme-emerald-fg border-theme-accent" : "border-theme-border text-theme-soft"
                         )}
                       >
                         {m}
@@ -711,8 +708,8 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
                             !compat.compatible
                               ? "opacity-40 cursor-not-allowed border-line"
                               : config.band.metalColor === c
-                                ? "border-ink bg-ink/5"
-                                : "border-line"
+                                ? "border-theme-accent bg-theme-elevated"
+                                : "border-theme-border"
                           )}
                         >
                           <span
@@ -738,7 +735,7 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
                         onClick={() => updateConfig((p) => ({ ...p, band: { ...p.band, type: t } }))}
                         className={cn(
                           "min-h-[44px] flex-1 rounded-lg border text-xs font-medium",
-                          config.band.type === t ? "bg-ink text-white border-ink" : "border-line"
+                          config.band.type === t ? "bg-theme-emerald text-theme-emerald-fg border-theme-accent" : "border-theme-border text-theme-text"
                         )}
                       >
                         {t}
@@ -753,7 +750,7 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
                           band: { ...p.band, color: e.target.value as RingDesignConfig["band"]["color"] },
                         }))
                       }
-                      className="min-h-[44px] px-2 border border-line rounded-lg bg-white text-xs"
+                      className="min-h-[44px] px-2 border border-theme-border rounded-lg bg-theme-surface text-xs text-theme-text"
                     >
                       {DIAMOND_COLORS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
                     </select>
@@ -771,7 +768,7 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
                         ringSize: e.target.value as RingDesignConfig["ringSize"],
                       }))
                     }
-                    className="w-full min-h-[44px] px-3 py-2 border border-line rounded-lg bg-white text-sm font-medium text-ink"
+                    className="w-full min-h-[44px] px-3 py-2 border border-theme-border rounded-lg bg-theme-surface text-sm font-medium text-theme-text"
                   >
                     {US_RING_SIZES.map((sz) => (
                       <option key={sz} value={sz}>US Size {sz}</option>
@@ -811,7 +808,7 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
                         }
                         className={cn(
                           "w-full flex items-center gap-3 rounded-xl border p-3 text-left transition-all",
-                          isPicked ? "border-ink bg-ink/5 ring-1 ring-ink" : "border-line hover:border-gold"
+                          isPicked ? "border-theme-accent bg-theme-elevated ring-1 ring-theme-accent" : "border-theme-border hover:border-theme-accent"
                         )}
                       >
                         <Image
@@ -837,7 +834,7 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
                             {formatPrice(d.price)}
                           </p>
                           {isPicked && (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-theme-accent-text">
                               <Check className="w-3 h-3" /> Selected
                             </span>
                           )}
@@ -853,7 +850,7 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
       </div>
 
       {/* Bottom Sticky Design Lab Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-md border-t border-line shadow-xl">
+      <div className="fixed bottom-0 left-0 right-0 z-40 bg-theme-surface/95 backdrop-blur-md border-t border-theme-border shadow-emerald-lg">
         <div className="max-w-7xl mx-auto px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
             <div>
@@ -872,7 +869,7 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
             </div>
             <div className="hidden md:block">
               <span className="text-xs text-muted block">Ships By</span>
-              <span className="text-xs font-medium text-emerald-700">{pricing.shipByDate}</span>
+              <span className="text-xs font-medium text-theme-accent-text">{pricing.shipByDate}</span>
             </div>
           </div>
 

@@ -152,33 +152,33 @@ export function DiamondsClient({ initialDiamonds }: DiamondsClientProps) {
   return (
     <section className="max-w-7xl mx-auto px-6 pb-28">
       {/* Editorial Global Luxury Hero */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-white via-bg-alt/80 to-bg border border-line/80 px-6 py-10 md:py-14 mb-8 text-center shadow-[0_8px_30px_rgba(26,26,26,0.03)]">
-        <p className="text-[11px] uppercase tracking-[0.28em] text-gold-dark font-semibold mb-3">
+      <div className="relative overflow-hidden rounded-card bg-theme-emerald facet-pattern-emerald emerald-aura-bg text-theme-emerald-fg border border-theme-accent/35 px-6 py-10 md:py-14 mb-8 text-center shadow-emerald">
+        <p className="text-[11px] uppercase tracking-[0.28em] text-theme-champagne-soft font-semibold mb-3">
           Global Diamond Vault • Ethically Curated
         </p>
-        <h1 className="font-serif text-4xl md:text-5xl font-medium tracking-tight text-ink">
+        <h1 className="font-serif text-4xl md:text-5xl font-medium tracking-tight text-theme-emerald-fg">
           Certified Loose Diamonds
         </h1>
-        <p className="mt-3 text-ink-soft text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
+        <p className="mt-3 text-theme-emerald-fg/80 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
           Explore investment-grade natural and laboratory-grown diamonds graded by GIA, IGI, and GCAL — insured for
           worldwide delivery.
         </p>
 
-        <div className="mt-7 pt-6 border-t border-line/70 flex flex-wrap items-center justify-center gap-x-8 gap-y-2.5 text-xs text-ink-soft">
+        <div className="mt-7 pt-6 border-t border-theme-accent/25 flex flex-wrap items-center justify-center gap-x-8 gap-y-2.5 text-xs text-theme-emerald-fg/85">
           <span className="inline-flex items-center gap-1.5">
-            <Globe className="w-3.5 h-3.5 text-gold-dark" />
+            <Globe className="w-3.5 h-3.5 text-theme-accent" />
             Insured Shipping to 140+ Countries
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <Award className="w-3.5 h-3.5 text-gold-dark" />
+            <Award className="w-3.5 h-3.5 text-theme-accent" />
             GIA • IGI • GCAL • HRD Certified
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-gold-dark" />
+            <ShieldCheck className="w-3.5 h-3.5 text-theme-accent" />
             Conflict-Free Provenance
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-gold-dark" />
+            <Sparkles className="w-3.5 h-3.5 text-theme-accent" />
             30-Day Complimentary Returns
           </span>
         </div>
@@ -223,8 +223,8 @@ export function DiamondsClient({ initialDiamonds }: DiamondsClientProps) {
                 type="button"
                 onClick={() => setViewMode("grid")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors",
-                  viewMode === "grid" ? "bg-ink text-white" : "text-ink-soft hover:text-ink"
+                  "inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 text-xs font-medium rounded-lg transition-colors",
+                  viewMode === "grid" ? "bg-theme-emerald text-theme-emerald-fg" : "text-theme-soft hover:text-theme-text"
                 )}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
@@ -234,8 +234,8 @@ export function DiamondsClient({ initialDiamonds }: DiamondsClientProps) {
                 type="button"
                 onClick={() => setViewMode("list")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors",
-                  viewMode === "list" ? "bg-ink text-white" : "text-ink-soft hover:text-ink"
+                  "inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 text-xs font-medium rounded-lg transition-colors",
+                  viewMode === "list" ? "bg-theme-emerald text-theme-emerald-fg" : "text-theme-soft hover:text-theme-text"
                 )}
               >
                 <List className="w-3.5 h-3.5" />
@@ -274,10 +274,10 @@ export function DiamondsClient({ initialDiamonds }: DiamondsClientProps) {
                     })
                   }
                   className={cn(
-                    "px-4 py-2 text-xs font-medium rounded-full border transition-all",
+                    "min-h-[44px] px-4 py-2 text-xs font-medium rounded-full border transition-all",
                     active
-                      ? "bg-ink text-white border-ink shadow-sm"
-                      : "bg-card text-ink-soft border-line hover:border-gold hover:text-ink"
+                      ? "bg-theme-emerald text-theme-emerald-fg border-theme-accent shadow-sm"
+                      : "bg-theme-surface text-theme-soft border-theme-border hover:border-theme-accent hover:text-theme-text"
                   )}
                 >
                   {p.label}
@@ -300,10 +300,10 @@ export function DiamondsClient({ initialDiamonds }: DiamondsClientProps) {
                     })
                   }
                   className={cn(
-                    "px-4 py-2 text-xs rounded-full border transition-all",
+                    "min-h-[44px] px-4 py-2 text-xs rounded-full border transition-all",
                     active
-                      ? "bg-ink text-white border-ink shadow-sm"
-                      : "bg-card text-ink-soft border-line hover:border-gold hover:text-ink"
+                      ? "bg-theme-emerald text-theme-emerald-fg border-theme-accent shadow-sm"
+                      : "bg-theme-surface text-theme-soft border-theme-border hover:border-theme-accent hover:text-theme-text"
                   )}
                 >
                   <span className="font-semibold">{q.title}</span>{" "}

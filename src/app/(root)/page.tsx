@@ -1,49 +1,46 @@
 import { Suspense } from "react";
 import { HeroSection } from "@/components/home/HeroSection";
-import { SocialProofMarquee } from "@/components/home/SocialProofMarquee";
+import { CategoryPhotoGrid } from "@/components/home/CategoryPhotoGrid";
 import { ShapeDiscovery } from "@/components/home/ShapeDiscovery";
-import { ShopJewelrySection } from "@/components/home/ShopJewelrySection";
-import { CollectionsShowcase } from "@/components/home/CollectionsShowcase";
-import { DiamondTypeSection } from "@/components/home/DiamondTypeSection";
-import { BrandPromiseSection } from "@/components/home/BrandPromiseSection";
+import { OfferBanner } from "@/components/home/OfferBanner";
 import { PopularStylesSection } from "@/components/home/PopularStylesSection";
+import { RingStylesSection } from "@/components/home/RingStylesSection";
+import { GiftingSection } from "@/components/home/GiftingSection";
 import { RingConfiguratorTeaser } from "@/components/home/RingConfiguratorTeaser";
-import { NewsletterSection } from "@/components/home/NewsletterSection";
-
-function PopularStylesFallback() {
-  return (
-    <div className="bg-obsidian py-16">
-      <div className="max-w-container mx-auto px-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
-        {Array.from({ length: 4 }).map((_, idx) => (
-          <div key={idx} className="rounded-card border border-white/10 bg-obsidian-surface overflow-hidden">
-            <div className="aspect-square bg-obsidian-elevated animate-pulse" />
-            <div className="p-4 space-y-2">
-              <div className="h-3 w-1/3 bg-obsidian-elevated animate-pulse rounded" />
-              <div className="h-4 w-4/5 bg-obsidian-elevated animate-pulse rounded" />
-              <div className="h-4 w-1/2 bg-obsidian-elevated animate-pulse rounded" />
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+import { ShowroomSection } from "@/components/home/ShowroomSection";
+import { TrustPillarsSection } from "@/components/home/TrustPillarsSection";
+import { BrandMissionSection } from "@/components/home/BrandMissionSection";
+import { SocialProofSection } from "@/components/home/SocialProofSection";
 
 export default function HomePage() {
   return (
     <>
+      {/* 3. Full-bleed Emerald Hero + 3D Diamond */}
       <HeroSection />
-      <SocialProofMarquee />
+      {/* 4. Shop by Category (8 photo tiles) */}
+      <CategoryPhotoGrid />
+      {/* 5. Shop Diamonds by Shape (10 loose-stone photo tiles) */}
       <ShapeDiscovery />
-      <ShopJewelrySection />
-      <CollectionsShowcase />
-      <DiamondTypeSection />
-      <BrandPromiseSection />
-      <Suspense fallback={<PopularStylesFallback />}>
+      {/* 6. Seasonal Offer Banner */}
+      <OfferBanner />
+      {/* 7. Featured Editorial Carousel */}
+      <Suspense fallback={null}>
         <PopularStylesSection />
       </Suspense>
+      {/* 8. Engagement Ring Styles (6 style tiles) */}
+      <RingStylesSection />
+      {/* 9. Gifting (4 category tiles + 3 price pills) */}
+      <GiftingSection />
+      {/* 10. Design Lab Teaser */}
       <RingConfiguratorTeaser />
-      <NewsletterSection />
+      {/* 11. Showroom Appointment Block */}
+      <ShowroomSection />
+      {/* 12. Trust Pillars */}
+      <TrustPillarsSection />
+      {/* 13. Brand Mission Story + Collection Carousel */}
+      <BrandMissionSection />
+      {/* 14. Social Proof (Press + Verified Reviews + Instagram Gallery) */}
+      <SocialProofSection />
     </>
   );
 }

@@ -22,6 +22,14 @@ interface CheckoutSummaryProps {
   designLabConfig?: RingDesignConfig | null;
 }
 
+const GEM_CONFETTI = [
+  { x: "-52px", y: "-18px", size: "w-3 h-3" },
+  { x: "56px", y: "-14px", size: "w-2.5 h-2.5" },
+  { x: "-38px", y: "26px", size: "w-2 h-2" },
+  { x: "44px", y: "24px", size: "w-3 h-3" },
+  { x: "0px", y: "-46px", size: "w-2.5 h-2.5" },
+];
+
 export function CheckoutSummary({
   cartItems,
   diamond,
@@ -38,21 +46,41 @@ export function CheckoutSummary({
 
   if (orderId) {
     return (
-      <div className="text-center py-16 px-6 bg-card border border-line rounded-2xl space-y-4">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
-          <Check className="w-7 h-7" />
+      <div className="relative text-center py-16 px-6 bg-theme-emerald facet-pattern-emerald emerald-aura-bg text-theme-emerald-fg border border-theme-accent/45 rounded-card space-y-5 shadow-emerald-lg overflow-hidden">
+        <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-theme-accent bg-theme-emerald-soft text-theme-accent shadow-gold-glow">
+          <Check className="w-8 h-8" aria-hidden="true" />
+          {GEM_CONFETTI.map((gem, idx) => (
+            <svg
+              key={idx}
+              viewBox="0 0 16 16"
+              fill="currentColor"
+              aria-hidden="true"
+              style={{ transform: `translate(${gem.x}, ${gem.y})` }}
+              className={`absolute ${gem.size} text-theme-champagne-soft opacity-90 animate-pulse`}
+            >
+              <polygon points="8,0 16,8 8,16 0,8" />
+            </svg>
+          ))}
         </div>
-        <h2 className="font-serif text-2xl font-medium text-ink">Order Confirmed</h2>
-        <p className="text-sm text-ink-soft max-w-md mx-auto">
-          Thank you for choosing AUREA. Your bespoke order reference is{" "}
-          <strong className="font-sans font-semibold text-ink">{orderId}</strong>.
+
+        <span className="inline-block font-sans text-fluid-label font-semibold uppercase tracking-[0.14em] text-theme-accent">
+          Commission Confirmed
+        </span>
+        <h2 className="font-serif text-fluid-h2 font-normal text-theme-emerald-fg">
+          Thank you for entrusting <em className="italic text-theme-champagne-soft">AUREA</em>
+        </h2>
+        <p className="text-sm text-theme-emerald-fg/85 max-w-md mx-auto">
+          Your bespoke order reference is{" "}
+          <strong className="font-sans font-semibold text-theme-champagne-soft tabular-nums">{orderId}</strong>. Our concierge team has dispatched your digital dossier.
         </p>
-        <div className="flex justify-center gap-3 pt-2">
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
           <Link href="/diamonds">
-            <Button>Continue Shopping</Button>
+            <Button variant="champagne" className="rounded-pill">Continue Exploring</Button>
           </Link>
           <Link href="/design-lab">
-            <Button variant="secondary">Return to Design Lab</Button>
+            <Button variant="outline" className="rounded-pill border-theme-accent/45 text-theme-emerald-fg hover:text-theme-champagne-soft">
+              Return to Design Lab
+            </Button>
           </Link>
         </div>
       </div>
@@ -113,7 +141,7 @@ export function CheckoutSummary({
                       <p className="font-sans text-[11px] uppercase tracking-[0.08em] text-muted mt-1">SKU: {item.sku}</p>
                     )}
                     {item.shipByDate && (
-                      <p className="text-xs text-emerald-700 mt-1">Ships by {item.shipByDate}</p>
+                      <p className="text-xs text-theme-accent mt-1">Ships by {item.shipByDate}</p>
                     )}
                   </div>
                   <div className="flex items-center justify-between sm:flex-col sm:items-end gap-3">
@@ -156,29 +184,30 @@ export function CheckoutSummary({
           </ul>
         </div>
 
-        <div className="bg-ink text-white rounded-2xl p-6">
+        <div className="bg-theme-emerald facet-pattern-emerald text-theme-emerald-fg border border-theme-accent/35 rounded-card p-6 sm:p-8 shadow-emerald">
           <div className="space-y-3">
             <div className="flex justify-between text-sm">
-              <span className="text-white/70">Subtotal</span>
+              <span className="text-theme-emerald-fg/75">Subtotal</span>
               <span className="font-medium tabular-nums">{formatPrice(subtotal)}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-white/70">Insured Express Shipping</span>
-              <span className="font-medium text-emerald-300">Complimentary</span>
+              <span className="text-theme-emerald-fg/75">Insured Express Shipping</span>
+              <span className="font-medium text-theme-champagne-soft">Complimentary</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-white/70">Estimated Tax</span>
-              <span className="text-white/70">Calculated at payment</span>
+              <span className="text-theme-emerald-fg/75">Estimated Tax</span>
+              <span className="text-theme-emerald-fg/75">Calculated at payment</span>
             </div>
-            <div className="flex justify-between pt-3 border-t border-white/10 font-serif text-2xl font-medium">
+            <div className="flex justify-between pt-3 border-t border-theme-accent/25 font-serif text-2xl font-medium">
               <span>Order Total</span>
-              <span className="tabular-nums">{formatPrice(subtotal)}</span>
+              <span className="tabular-nums text-theme-champagne-soft">{formatPrice(subtotal)}</span>
             </div>
           </div>
 
-          <div className="mt-6 pt-6 border-t border-white/10 flex flex-col sm:flex-row gap-3">
+          <div className="mt-6 pt-6 border-t border-theme-accent/25 flex flex-col sm:flex-row gap-3">
             <Button
-              className="flex-1 bg-white text-ink hover:bg-white/90"
+              variant="champagne"
+              className="flex-1 rounded-pill"
               onClick={() => {
                 const ref = `AUR-${Date.now().toString(36).toUpperCase()}`;
                 clear();
@@ -188,13 +217,13 @@ export function CheckoutSummary({
               Place Bespoke Order
             </Button>
             <Link href="/design-lab" className="flex-1">
-              <Button variant="outline" className="w-full bg-transparent text-white border-white/30 hover:bg-white/10">
+              <Button variant="outline" className="w-full rounded-pill border-theme-accent/45 text-theme-emerald-fg hover:text-theme-champagne-soft">
                 Modify in Design Lab
               </Button>
             </Link>
           </div>
-          <p className="text-xs text-white/50 text-center mt-4">
-            Free Shipping • 30-Day Returns • Lifetime Warranty • Made to Order (10–14 Days)
+          <p className="text-xs text-theme-emerald-fg/65 text-center mt-4">
+            Free Shipping · 30-Day Returns · Lifetime Warranty · Made to Order (10–14 Days)
           </p>
         </div>
       </div>
@@ -267,9 +296,9 @@ export function CheckoutSummary({
         )
       )}
 
-      <div className="bg-ink text-white rounded-2xl p-6 flex items-center justify-between">
+      <div className="bg-theme-emerald facet-pattern-emerald text-theme-emerald-fg border border-theme-accent/35 rounded-card p-6 flex items-center justify-between shadow-emerald">
         <span className="font-serif text-xl">Total</span>
-        <span className="font-serif text-2xl tabular-nums">{formatPrice(total)}</span>
+        <span className="font-serif text-2xl text-theme-champagne-soft tabular-nums">{formatPrice(total)}</span>
       </div>
     </div>
   );

@@ -14,6 +14,41 @@ if (mode !== "dev" && mode !== "start") {
 const basePort = Number.parseInt(process.env.PORT || "3000", 10);
 const maxPort = basePort + 100;
 
+function getLatestMtimeMs(paths) {
+  let latest = 0;
+
+  const visit = (targetPath) => {
+    if (!fs.existsSync(targetPath)) return;
+    const stat = fs.statSync(targetPath);
+    if (stat.mtimeMs > latest) {
+      latest = stat.mtimeMs;
+    }
+    if (stat.isDirectory()) {
+      for (const entry of fs.readdirSync(targetPath)) {
+        if (entry === "node_modules" || entry === ".next") continue;
+        visit(path.join(targetPath, entry));
+      }
+    }
+  };
+
+  for (const rel of paths) {
+    visit(path.resolve(process.cwd(), rel));
+  }
+  return latest;
+}
+
+function isProductionBuildStale(buildIdPath) {
+  if (!fs.existsSync(buildIdPath)) return "missing";
+  const buildMtime = fs.statSync(buildIdPath).mtimeMs;
+  const sourceMtime = getLatestMtimeMs([
+    "src",
+    "tailwind.config.ts",
+    "next.config.mjs",
+    "package.json",
+  ]);
+  return sourceMtime > buildMtime ? "stale" : null;
+}
+
 function isPortAvailable(port) {
   return new Promise((resolve) => {
     const server = net.createServer();
@@ -46,8 +81,11 @@ async function main() {
 
   if (mode === "start") {
     const buildIdPath = path.resolve(process.cwd(), ".next", "BUILD_ID");
-    if (!fs.existsSync(buildIdPath)) {
-      console.log('[port-manager] No production build found in ".next". Running "next build" first...');
+    const staleReason = isProductionBuildStale(buildIdPath);
+    if (staleReason) {
+      console.log(
+        `[port-manager] Production build in ".next" is ${staleReason}. Running "next build" first...`
+      );
       const buildResult = spawnSync(nextBin, ["build"], { stdio: "inherit" });
       if (buildResult.status !== 0) {
         process.exit(buildResult.status ?? 1);

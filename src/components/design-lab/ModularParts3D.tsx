@@ -70,9 +70,68 @@ function getDiamondMaterialProps(colorId: DiamondColor, lowPower: boolean) {
     clearcoatRoughness: 0.02,
     iridescence: lowPower ? 0.4 : 1.0,
     iridescenceIOR: 2.4,
-    iridescenceThicknessRange: [180, 620] as [number, number],
+    iridescenceThicknessMinimum: 180,
+    iridescenceThicknessMaximum: 620,
     flatShading: true,
   };
+}
+
+export interface GemRefractionConfig {
+  enabled: boolean;
+  bounces: number;
+  resolution: number;
+}
+
+/**
+ * Builds a single watertight faceted diamond BufferGeometry with 0 material groups
+ * so three-mesh-bvh (MeshRefractionMaterial) always builds a single-root BVH.
+ */
+function buildClosedFacetedDiamondGeometry(segments: number): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const indices: number[] = [];
+
+  // 0: top table center
+  positions.push(0, 0.43, 0);
+
+  // 1..segments: table perimeter (Crown top)
+  const angleOffset = segments === 4 ? Math.PI / 4 : 0;
+  for (let i = 0; i < segments; i += 1) {
+    const a = (i / segments) * Math.PI * 2 + angleOffset;
+    positions.push(Math.cos(a) * 0.56, 0.43, Math.sin(a) * 0.56);
+  }
+
+  // (segments + 1)..(2 * segments): girdle perimeter
+  for (let i = 0; i < segments; i += 1) {
+    const a = (i / segments) * Math.PI * 2 + angleOffset;
+    positions.push(Math.cos(a) * 0.96, 0.08, Math.sin(a) * 0.96);
+  }
+
+  // 2 * segments + 1: bottom culet tip
+  const culetIdx = 2 * segments + 1;
+  positions.push(0, -0.82, 0);
+
+  for (let i = 0; i < segments; i += 1) {
+    const next = (i + 1) % segments;
+    const t0 = 1 + i;
+    const t1 = 1 + next;
+    const g0 = 1 + segments + i;
+    const g1 = 1 + segments + next;
+
+    // Top table fan (CCW looking from +Y)
+    indices.push(0, t1, t0);
+    // Crown bevel quads
+    indices.push(t0, t1, g0);
+    indices.push(t1, g1, g0);
+    // Pavilion facets to culet
+    indices.push(g0, g1, culetIdx);
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  geo.clearGroups();
+  geo.computeVertexNormals();
+  return geo;
 }
 
 /**
@@ -84,12 +143,14 @@ function GemPart({
   color,
   lowPower,
   reducedMotion,
+  refraction,
 }: {
   shape: GemShape;
   dims: GemDimensionsMm;
   color: DiamondColor;
   lowPower: boolean;
   reducedMotion: boolean;
+  refraction?: GemRefractionConfig;
 }) {
   const matProps = useMemo(() => getDiamondMaterialProps(color, lowPower), [color, lowPower]);
   const swapRef = useSwapOvershoot(`${shape}-${dims.lengthMm}-${dims.widthMm}-${color}`, reducedMotion);
@@ -99,56 +160,58 @@ function GemPart({
   const sy = dims.depthMm * MM_TO_UNIT;
 
   const isSquareCut = shape === "Princess" || shape === "Emerald" || shape === "Asscher" || shape === "Radiant";
+  const useHighOpticalTransmission = Boolean(refraction?.enabled && color !== "Black" && !lowPower);
 
-  const customHeartGeo = useMemo(() => {
-    if (shape !== "Heart") return null;
-    const s = new THREE.Shape();
-    s.moveTo(0, -0.42);
-    s.bezierCurveTo(0.45, -0.1, 0.52, 0.35, 0.25, 0.45);
-    s.bezierCurveTo(0.08, 0.5, 0, 0.35, 0, 0.24);
-    s.bezierCurveTo(0, 0.35, -0.08, 0.5, -0.25, 0.45);
-    s.bezierCurveTo(-0.52, 0.35, -0.45, -0.1, 0, -0.42);
-    const geo = new THREE.ExtrudeGeometry(s, { depth: 0.38, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.08 });
-    geo.rotateX(Math.PI / 2);
-    geo.center();
-    return geo;
-  }, [shape]);
+  const singleRootDiamondGeo = useMemo(() => {
+    if (shape === "Heart") {
+      const s = new THREE.Shape();
+      s.moveTo(0, -0.42);
+      s.bezierCurveTo(0.45, -0.1, 0.52, 0.35, 0.25, 0.45);
+      s.bezierCurveTo(0.08, 0.5, 0, 0.35, 0, 0.24);
+      s.bezierCurveTo(0, 0.35, -0.08, 0.5, -0.25, 0.45);
+      s.bezierCurveTo(-0.52, 0.35, -0.45, -0.1, 0, -0.42);
+      const geo = new THREE.ExtrudeGeometry(s, { depth: 0.38, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.08 });
+      geo.rotateX(Math.PI / 2);
+      geo.center();
+      geo.clearGroups();
+      return geo;
+    }
+    return buildClosedFacetedDiamondGeometry(isSquareCut ? 4 : 16);
+  }, [shape, isSquareCut]);
+
+  useEffect(() => {
+    return () => {
+      singleRootDiamondGeo.dispose();
+    };
+  }, [singleRootDiamondGeo]);
+
+  const meshScale: [number, number, number] =
+    shape === "Heart"
+      ? [sx, sy, sz]
+      : isSquareCut
+        ? [sx * 0.56, sy * 0.72, sz * 0.56]
+        : [sx * 0.54, sy * 0.72, shape === "Pear" ? sz * 0.58 : sz * 0.54];
+
+  const opticalProps = useMemo(() => {
+    if (!useHighOpticalTransmission) return matProps;
+    const bounceFactor = refraction?.bounces ?? 3;
+    return {
+      ...matProps,
+      transmission: 0.88,
+      thickness: 1.5,
+      dispersion: bounceFactor >= 3 ? 5.2 : 3.4,
+      envMapIntensity: bounceFactor >= 3 ? 2.6 : 1.9,
+      specularIntensity: 1.4,
+      metalness: 0.04,
+      roughness: 0.015,
+    };
+  }, [matProps, refraction?.bounces, useHighOpticalTransmission]);
 
   return (
     <group ref={swapRef} name="gem_anchor">
-      {shape === "Heart" && customHeartGeo ? (
-        <mesh geometry={customHeartGeo} scale={[sx, sy, sz]} castShadow>
-          <meshPhysicalMaterial {...matProps} />
-        </mesh>
-      ) : isSquareCut ? (
-        <group scale={[sx * 0.52, sy * 0.65, sz * 0.52]}>
-          <mesh position={[0, 0.24, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
-            <cylinderGeometry args={[0.72, 1.0, 0.42, 4]} />
-            <meshPhysicalMaterial {...matProps} />
-          </mesh>
-          <mesh position={[0, -0.32, 0]} rotation={[Math.PI, Math.PI / 4, 0]} castShadow>
-            <coneGeometry args={[1.0, 0.85, 4]} />
-            <meshPhysicalMaterial {...matProps} />
-          </mesh>
-        </group>
-      ) : (
-        <group
-          scale={[
-            sx * 0.54,
-            sy * 0.72,
-            (shape === "Pear" ? sz * 0.58 : sz * 0.54),
-          ]}
-        >
-          <mesh position={[0, 0.25, 0]} castShadow>
-            <cylinderGeometry args={[0.56, 0.96, 0.36, 16]} />
-            <meshPhysicalMaterial {...matProps} />
-          </mesh>
-          <mesh position={[0, -0.35, 0]} rotation={[Math.PI, 0, 0]} castShadow>
-            <coneGeometry args={[0.96, 0.92, 16]} />
-            <meshPhysicalMaterial {...matProps} />
-          </mesh>
-        </group>
-      )}
+      <mesh geometry={singleRootDiamondGeo} scale={meshScale} castShadow>
+        <meshPhysicalMaterial {...opticalProps} />
+      </mesh>
     </group>
   );
 }
@@ -161,11 +224,13 @@ function HeadPart({
   dims,
   lowPower,
   reducedMotion,
+  refraction,
 }: {
   config: RingDesignConfig;
   dims: GemDimensionsMm;
   lowPower: boolean;
   reducedMotion: boolean;
+  refraction?: GemRefractionConfig;
 }) {
   const metalHex = resolveMetalHex(config.head.metal, config.head.metalColor);
   const headMeta = HEAD_STYLES.find((h) => h.id === config.head.style) ?? HEAD_STYLES[0];
@@ -277,6 +342,7 @@ function HeadPart({
           color={config.diamond.color}
           lowPower={lowPower}
           reducedMotion={reducedMotion}
+          refraction={refraction}
         />
       </group>
     </group>
@@ -395,11 +461,13 @@ export function AssembledRing3D({
   dims,
   lowPower,
   reducedMotion,
+  refraction,
 }: {
   config: RingDesignConfig;
   dims: GemDimensionsMm;
   lowPower: boolean;
   reducedMotion: boolean;
+  refraction?: GemRefractionConfig;
 }) {
   const innerDiameterMm = usRingSizeToDiameterMm(config.ringSize);
   const innerRadius = (innerDiameterMm * MM_TO_UNIT) / 2;
@@ -415,6 +483,7 @@ export function AssembledRing3D({
           dims={dims}
           lowPower={lowPower}
           reducedMotion={reducedMotion}
+          refraction={refraction}
         />
       </group>
     </group>

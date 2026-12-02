@@ -78,9 +78,9 @@ export function RangeSlider({
         onClick={handleTrackClick}
         className="relative h-5 flex items-center cursor-pointer touch-none"
       >
-        <div className="w-full h-[2px] bg-line rounded-full" />
+        <div className="w-full h-[2px] bg-theme-border rounded-full" />
         <div
-          className="absolute h-[2.5px] bg-ink rounded-full"
+          className="absolute h-[2.5px] bg-theme-accent rounded-full"
           style={{ left: `${lowPct}%`, width: `${Math.max(0, highPct - lowPct)}%` }}
         />
         <button
@@ -88,14 +88,14 @@ export function RangeSlider({
           aria-label="Minimum value"
           onPointerDown={startDrag("low")}
           style={{ left: `${lowPct}%` }}
-          className="absolute -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-ink shadow-sm hover:scale-110 transition-transform focus:outline-none focus:ring-2 focus:ring-gold"
+          className="absolute -translate-x-1/2 w-4 h-4 rounded-full bg-theme-surface border-2 border-theme-accent shadow-sm hover:scale-110 transition-transform focus:outline-none focus:ring-2 focus:ring-theme-accent"
         />
         <button
           type="button"
           aria-label="Maximum value"
           onPointerDown={startDrag("high")}
           style={{ left: `${highPct}%` }}
-          className="absolute -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-ink shadow-sm hover:scale-110 transition-transform focus:outline-none focus:ring-2 focus:ring-gold"
+          className="absolute -translate-x-1/2 w-4 h-4 rounded-full bg-theme-surface border-2 border-theme-accent shadow-sm hover:scale-110 transition-transform focus:outline-none focus:ring-2 focus:ring-theme-accent"
         />
       </div>
 

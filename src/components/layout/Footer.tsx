@@ -1,29 +1,174 @@
 "use client";
 
 import Link from "next/link";
+import { FormEvent, useEffect, useState } from "react";
+import { ChevronDown, Sparkles } from "lucide-react";
+import { cn, type CurrencyCode } from "@/lib/utils";
 import { Reveal } from "@/components/motion/Reveal";
+import { GoldHairline } from "@/components/ui/SignatureElements";
 
 const PAYMENT_METHODS = ["VISA", "Mastercard", "AMEX", "Apple Pay", "Bank Wire"];
+const CURRENCIES: { code: CurrencyCode; label: string }[] = [
+  { code: "USD", label: "USD ($)" },
+  { code: "EUR", label: "EUR (€)" },
+  { code: "GBP", label: "GBP (£)" },
+  { code: "AED", label: "AED" },
+  { code: "INR", label: "INR (₹)" },
+];
+
+const FOOTER_COLUMNS = [
+  {
+    id: "shop",
+    title: "Shop",
+    links: [
+      { label: "Natural Diamonds", href: "/diamonds" },
+      { label: "Lab-Grown Diamonds", href: "/diamonds?type=Lab-Grown" },
+      { label: "3D Ring Design Lab", href: "/design-lab" },
+      { label: "Featured Styles", href: "/#editorial-carousel" },
+      { label: "Milestone Gifts", href: "/#gifting" },
+    ],
+  },
+  {
+    id: "education",
+    title: "Education & Care",
+    links: [
+      { label: "Diamond Shape Guide", href: "/#diamond-shapes" },
+      { label: "GIA & IGI Grading", href: "/diamonds" },
+      { label: "Lifetime Warranty", href: "/#trust-pillars" },
+      { label: "Insured Shipping & Returns", href: "/checkout" },
+      { label: "Complimentary Resizing", href: "/design-lab" },
+    ],
+  },
+  {
+    id: "company",
+    title: "Maison AUREA",
+    links: [
+      { label: "Our Sustainability Mission", href: "/#brand-mission" },
+      { label: "Showroom Appointments", href: "/#showroom" },
+      { label: "Press & Verified Reviews", href: "/#social-proof" },
+      { label: "Conflict-Free Sourcing", href: "/#brand-mission" },
+      { label: "360° Ring Studio", href: "/product/solitaire-ring" },
+    ],
+  },
+];
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function Footer() {
+  const [openCol, setOpenCol] = useState<string | null>("shop");
+  const [currency, setCurrency] = useState<CurrencyCode>("USD");
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [subscribed, setSubscribed] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("aurea_currency") as CurrencyCode | null;
+      if (saved && CURRENCIES.some((c) => c.code === saved)) {
+        setCurrency(saved);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const handleCurrencyChange = (next: CurrencyCode) => {
+    setCurrency(next);
+    try {
+      window.localStorage.setItem("aurea_currency", next);
+      window.dispatchEvent(new CustomEvent("aurea-currency-change", { detail: next }));
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const handleSubscribe = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!EMAIL_RE.test(email.trim())) {
+      setError("Please enter a valid email address so we can send your private welcome credit.");
+      return;
+    }
+    setError(null);
+    setSubscribed(true);
+    setEmail("");
+  };
+
   return (
-    <footer className="bg-theme-bg text-theme-text pt-16 pb-10 border-t border-theme-border mt-auto overflow-hidden">
-      <div className="max-w-container mx-auto px-6">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-10 mb-14">
-          <div className="col-span-2 md:col-span-1 space-y-4">
-            <span className="font-sans text-fluid-label font-semibold uppercase tracking-[0.14em] text-theme-accent">
-              Maison AUREA
-            </span>
-            <p className="text-sm text-theme-soft leading-relaxed max-w-xs">
-              Independent diamond intelligence and bespoke ring craftsmanship. GIA, IGI &amp; GCAL
-              certified stones with AI-backed price and quality scoring.
-            </p>
-            <div className="flex items-center gap-4 pt-1 text-xs text-theme-muted">
+    <footer className="bg-theme-emerald facet-pattern-emerald emerald-aura-bg text-theme-emerald-fg pt-20 pb-10 border-t border-theme-accent/30 mt-auto overflow-hidden">
+      <div className="max-w-container mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-14">
+          {/* Newsletter & Private Client Intro */}
+          <div id="newsletter" className="lg:col-span-5 space-y-5">
+            <div>
+              <span className="inline-flex items-center gap-2 font-sans text-fluid-label font-semibold uppercase tracking-[0.14em] text-theme-accent">
+                <span className="font-serif italic text-sm">AUREA</span> Private Client Circle
+              </span>
+              <h3 className="font-serif text-fluid-h3 text-theme-emerald-fg mt-2 text-balance">
+                Enjoy <em className="italic text-theme-champagne-soft">$100 toward</em> your first bespoke piece
+              </h3>
+              <p className="text-sm text-theme-emerald-fg/80 mt-2 max-w-md text-pretty">
+                Private invitations to new emerald and ideal-cut releases, complimentary sizing guides, and gemologist concierge hours.
+              </p>
+            </div>
+
+            {subscribed ? (
+              <div
+                role="status"
+                className="inline-flex items-center gap-2.5 rounded-btn border border-theme-accent bg-theme-emerald-soft px-4 py-3 text-sm text-theme-champagne-soft shadow-gold-glow animate-fade-in"
+              >
+                <Sparkles className="w-4 h-4 text-theme-accent shrink-0" aria-hidden="true" />
+                Welcome to the Private Client Circle. Use code <strong className="text-theme-accent">EMERALD100</strong>.
+              </div>
+            ) : (
+              <form onSubmit={handleSubscribe} noValidate className="max-w-md space-y-2">
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <div className="relative flex-1">
+                    <input
+                      id="footer-newsletter-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (error) setError(null);
+                      }}
+                      placeholder=" "
+                      aria-label="Email address for private client updates"
+                      aria-invalid={Boolean(error) || undefined}
+                      className={cn(
+                        "peer w-full min-h-[48px] px-4 pt-5 pb-1.5 rounded-btn border bg-theme-emerald-soft text-sm text-theme-emerald-fg placeholder-transparent focus:outline-none focus:ring-2 transition-all",
+                        error
+                          ? "border-red-400 focus:border-red-300 focus:ring-red-400/25"
+                          : "border-theme-accent/35 focus:border-theme-accent focus:ring-theme-accent/25"
+                      )}
+                    />
+                    <label
+                      htmlFor="footer-newsletter-email"
+                      className="pointer-events-none absolute left-4 top-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-theme-accent transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-xs peer-placeholder-shown:font-normal peer-placeholder-shown:normal-case peer-placeholder-shown:tracking-normal peer-placeholder-shown:text-theme-emerald-fg/65 peer-focus:top-1.5 peer-focus:text-[10px] peer-focus:font-semibold peer-focus:uppercase peer-focus:tracking-[0.12em] peer-focus:text-theme-accent"
+                    >
+                      Your email address
+                    </label>
+                  </div>
+                  <button
+                    type="submit"
+                    className="btn-luxury-sheen min-h-[48px] px-6 rounded-pill bg-theme-accent text-theme-accent-fg text-xs font-semibold uppercase tracking-[0.1em] hover:bg-theme-champagne-soft transition-colors shrink-0 shadow-emerald"
+                  >
+                    Join Circle
+                  </button>
+                </div>
+                {error && (
+                  <p role="alert" className="text-xs text-theme-champagne-soft">
+                    {error}
+                  </p>
+                )}
+              </form>
+            )}
+
+            <div className="flex items-center gap-3 pt-1 text-xs text-theme-emerald-fg/85">
               <a
                 href="https://instagram.com"
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-theme-accent hover:translate-x-0.5 transition-all"
+                className="min-h-[44px] inline-flex items-center px-1.5 hover:text-theme-champagne-soft transition-colors"
               >
                 Instagram
               </a>
@@ -31,7 +176,7 @@ export function Footer() {
                 href="https://pinterest.com"
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-theme-accent hover:translate-x-0.5 transition-all"
+                className="min-h-[44px] inline-flex items-center px-1.5 hover:text-theme-champagne-soft transition-colors"
               >
                 Pinterest
               </a>
@@ -39,72 +184,111 @@ export function Footer() {
                 href="https://youtube.com"
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-theme-accent hover:translate-x-0.5 transition-all"
+                className="min-h-[44px] inline-flex items-center px-1.5 hover:text-theme-champagne-soft transition-colors"
               >
                 YouTube
               </a>
             </div>
           </div>
 
-          <div>
-            <h4 className="font-sans text-fluid-label font-semibold uppercase tracking-[0.12em] text-theme-text mb-4">Shop</h4>
-            <ul className="space-y-2.5 text-sm text-theme-soft">
-              <li><Link href="/diamonds" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Natural Diamonds</Link></li>
-              <li><Link href="/diamonds?type=Lab-Grown" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Lab-Grown Diamonds</Link></li>
-              <li><Link href="/design-lab" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Engagement Rings</Link></li>
-              <li><Link href="/#popular-styles" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Popular Styles</Link></li>
-              <li><Link href="/product/solitaire-ring" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">360° Studio</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="font-sans text-fluid-label font-semibold uppercase tracking-[0.12em] text-theme-text mb-4">
-              Education &amp; Care
-            </h4>
-            <ul className="space-y-2.5 text-sm text-theme-soft">
-              <li><Link href="/#diamond-shapes" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Diamond Shape Guide</Link></li>
-              <li><Link href="/#diamond-types" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Natural vs. Lab-Grown</Link></li>
-              <li><Link href="/diamonds" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">GIA &amp; IGI Grading</Link></li>
-              <li><Link href="/checkout" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Insured Shipping &amp; Returns</Link></li>
-              <li><Link href="/design-lab" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Lifetime Warranty</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="font-sans text-fluid-label font-semibold uppercase tracking-[0.12em] text-theme-text mb-4">Company</h4>
-            <ul className="space-y-2.5 text-sm text-theme-soft">
-              <li><Link href="/#social-proof" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Press &amp; Reviews</Link></li>
-              <li><Link href="/#newsletter" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Concierge Gemologists</Link></li>
-              <li><Link href="/diamonds" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Conflict-Free Sourcing</Link></li>
-              <li><Link href="/checkout" className="inline-block hover:text-theme-accent hover:translate-x-1 transition-all">Financing &amp; Wire</Link></li>
-            </ul>
+          {/* Columns: Mobile Accordions, Desktop 3-Column Grid */}
+          <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8">
+            {FOOTER_COLUMNS.map((col, idx) => {
+              const isOpen = openCol === col.id;
+              return (
+                <div key={col.id} className="border-b border-theme-accent/20 md:border-none pb-2 md:pb-0">
+                  <button
+                    type="button"
+                    onClick={() => setOpenCol(isOpen ? null : col.id)}
+                    aria-expanded={isOpen}
+                    className="md:hidden w-full min-h-[44px] flex items-center justify-between text-left text-xs font-semibold uppercase tracking-[0.12em] text-theme-emerald-fg"
+                  >
+                    <span>{col.title}</span>
+                    <ChevronDown
+                      className={cn(
+                        "w-4 h-4 text-theme-accent transition-transform duration-300",
+                        isOpen && "rotate-180"
+                      )}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <h4 className="hidden md:flex items-center gap-2 font-sans text-fluid-label font-semibold uppercase tracking-[0.14em] text-theme-champagne-soft mb-3">
+                    <span className="font-serif italic text-xs">0{idx + 1}</span>
+                    {col.title}
+                  </h4>
+                  <ul
+                    className={cn(
+                      "space-y-0.5 text-sm text-theme-emerald-fg/85 pb-3 md:pb-0",
+                      isOpen ? "block" : "hidden md:block"
+                    )}
+                  >
+                    {col.links.map((link) => (
+                      <li key={link.label}>
+                        <Link
+                          href={link.href}
+                          className="min-h-[44px] inline-flex items-center hover:text-theme-champagne-soft hover:translate-x-1 transition-all duration-200"
+                        >
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
           </div>
         </div>
 
+        <GoldHairline />
+
         {/* Big Brand Wordmark Reveal on Scroll */}
-        <Reveal variant="line-mask" className="border-t border-theme-border pt-8 pb-6 text-center">
-          <p className="font-serif text-[clamp(3.5rem,14vw,11rem)] leading-none tracking-[0.14em] text-theme-text/10 select-none">
+        <Reveal variant="line-mask" className="py-10 text-center">
+          <p aria-hidden="true" className="font-serif text-[clamp(3.25rem,13vw,10.5rem)] leading-none tracking-[0.16em] text-theme-champagne-soft/15 select-none">
             AUREA
           </p>
         </Reveal>
 
-        <div className="pt-6 border-t border-theme-border flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 text-xs text-theme-muted">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div className="pt-6 border-t border-theme-accent/20 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 text-xs text-theme-emerald-fg/75">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span>&copy; 2026 AUREA Fine Jewellery. All rights reserved.</span>
-            <Link href="/#newsletter" className="hover:text-theme-text transition-colors">Privacy Policy</Link>
-            <Link href="/#newsletter" className="hover:text-theme-text transition-colors">Terms of Use</Link>
-            <Link href="/#newsletter" className="hover:text-theme-text transition-colors">Accessibility</Link>
+            <Link href="/#trust-pillars" className="min-h-[44px] inline-flex items-center px-1 hover:text-theme-accent transition-colors">
+              Privacy Policy
+            </Link>
+            <Link href="/#trust-pillars" className="min-h-[44px] inline-flex items-center px-1 hover:text-theme-accent transition-colors">
+              Terms of Use
+            </Link>
+            <Link href="/#trust-pillars" className="min-h-[44px] inline-flex items-center px-1 hover:text-theme-accent transition-colors">
+              Accessibility
+            </Link>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2" aria-label="Accepted payment methods">
-            {PAYMENT_METHODS.map((pm) => (
-              <span
-                key={pm}
-                className="px-2.5 py-1 rounded border border-theme-border bg-theme-surface font-sans text-fluid-label font-medium text-theme-soft"
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="inline-flex items-center gap-2 text-xs text-theme-emerald-fg/85">
+              <span>Currency:</span>
+              <select
+                value={currency}
+                onChange={(e) => handleCurrencyChange(e.target.value as CurrencyCode)}
+                aria-label="Select display currency"
+                className="min-h-[44px] px-3 py-1.5 rounded-btn border border-theme-accent/35 bg-theme-emerald-soft text-theme-emerald-fg text-xs focus:border-theme-accent focus:outline-none"
               >
-                {pm}
-              </span>
-            ))}
+                {CURRENCIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <div className="flex flex-wrap items-center gap-1.5" aria-label="Accepted payment methods">
+              {PAYMENT_METHODS.map((pm) => (
+                <span
+                  key={pm}
+                  className="px-2.5 py-1 rounded-chip border border-theme-accent/25 bg-theme-emerald-soft text-[11px] font-medium text-theme-emerald-fg/90"
+                >
+                  {pm}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </div>

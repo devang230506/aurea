@@ -36,7 +36,7 @@ export function DiamondCard({
       {/* Image Presentation */}
       <div
         onClick={onViewDetails}
-        className="aspect-[4/3] relative bg-ink overflow-hidden cursor-pointer"
+        className="aspect-[4/3] relative bg-theme-emerald overflow-hidden cursor-pointer"
       >
         <img
           src={diamond.image}
@@ -61,19 +61,19 @@ export function DiamondCard({
           className={cn(
             "absolute top-3 right-3 px-2.5 py-1 text-[10px] font-semibold tracking-wider uppercase rounded-full border backdrop-blur-sm",
             diamond.type === "Natural"
-              ? "bg-amber-50/90 text-amber-900 border-amber-200/80"
-              : "bg-white/90 text-ink border-white/60"
+              ? "bg-theme-champagne-soft/95 text-theme-accent-fg border-theme-accent"
+              : "bg-theme-emerald/90 text-theme-emerald-fg border-theme-accent/40"
           )}
         >
           {diamond.type}
         </span>
 
         <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 text-ink text-[11px] font-medium shadow">
-            <Eye className="w-3.5 h-3.5 text-gold-dark" />
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-theme-surface/95 text-theme-text text-[11px] font-medium shadow">
+            <Eye className="w-3.5 h-3.5 text-theme-accent-text" />
             Quick Inspect
           </span>
-          <span className="px-2.5 py-1 rounded-full bg-black/60 text-white text-[10px] font-medium backdrop-blur-sm">
+          <span className="px-2.5 py-1 rounded-full bg-theme-emerald/85 text-theme-emerald-fg text-[10px] font-medium backdrop-blur-sm">
             {diamond.returnable ? "30-Day Return" : "Final Sale"}
           </span>
         </div>
@@ -128,7 +128,7 @@ export function DiamondCard({
               )}
             </div>
             {savingsPct > 0 && (
-              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-semibold text-theme-accent-text bg-theme-elevated px-2.5 py-0.5 rounded-full">
                 Save {savingsPct}%
               </span>
             )}

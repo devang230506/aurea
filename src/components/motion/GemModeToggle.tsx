@@ -4,9 +4,8 @@ import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "@/lib/contexts/ThemeContext";
 import { cn } from "@/lib/utils";
 
-export function GemModeToggle({ dark }: { dark?: boolean }) {
+export function GemModeToggle() {
   const { preference, resolvedTheme, cycleTheme } = useTheme();
-  const isDarkSurface = dark ?? resolvedTheme === "dark";
 
   const label =
     preference === "light"
@@ -22,10 +21,7 @@ export function GemModeToggle({ dark }: { dark?: boolean }) {
       aria-label={label}
       title={label}
       className={cn(
-        "inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-2 rounded-btn transition-colors",
-        isDarkSurface
-          ? "text-theme-text/80 hover:text-theme-accent"
-          : "text-ink-soft hover:text-ink"
+        "inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-2 rounded-btn text-current hover:text-theme-accent transition-colors"
       )}
     >
       {preference === "light" ? (

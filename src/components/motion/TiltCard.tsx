@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useRef, useState } from "react";
+import { ReactNode, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
 interface TiltCardProps {
@@ -10,46 +10,64 @@ interface TiltCardProps {
 }
 
 export function TiltCard({ children, className, maxTilt = 6 }: TiltCardProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [style, setStyle] = useState({ rx: 0, ry: 0, glareX: 50, glareY: 50, hovered: false });
+  const cardRef = useRef<HTMLDivElement>(null);
+  const glareRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number>(0);
+
+  useEffect(() => {
+    return () => cancelAnimationFrame(rafRef.current);
+  }, []);
 
   const onMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const rect = ref.current?.getBoundingClientRect();
-    if (!rect) return;
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    setStyle({
-      rx: (0.5 - py) * maxTilt * 2,
-      ry: (px - 0.5) * maxTilt * 2,
-      glareX: px * 100,
-      glareY: py * 100,
-      hovered: true,
+    const el = cardRef.current;
+    const glare = glareRef.current;
+    if (!el) return;
+
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+    const rx = (0.5 - py) * maxTilt * 2;
+    const ry = (px - 0.5) * maxTilt * 2;
+
+    cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      el.style.transform = `perspective(950px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(0)`;
+      if (glare) {
+        glare.style.opacity = "0.22";
+        glare.style.background = `radial-gradient(circle 220px at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, rgba(247,244,238,0.65), rgba(201,170,107,0.18) 38%, transparent 70%)`;
+      }
     });
   };
 
-  const onMouseLeave = () =>
-    setStyle({ rx: 0, ry: 0, glareX: 50, glareY: 50, hovered: false });
+  const onMouseLeave = () => {
+    cancelAnimationFrame(rafRef.current);
+    const el = cardRef.current;
+    const glare = glareRef.current;
+    if (el) {
+      el.style.transform = "perspective(950px) rotateX(0deg) rotateY(0deg) translateZ(0)";
+    }
+    if (glare) {
+      glare.style.opacity = "0";
+    }
+  };
 
   return (
     <div
-      ref={ref}
+      ref={cardRef}
       onMouseMove={onMouseMove}
       onMouseLeave={onMouseLeave}
-      style={{
-        transform: `perspective(900px) rotateX(${style.rx}deg) rotateY(${style.ry}deg)`,
-      }}
-      className={cn("relative transition-transform duration-300 ease-out will-change-transform", className)}
+      className={cn(
+        "relative transition-transform duration-300 ease-out will-change-transform",
+        className
+      )}
     >
       {children}
-      {/* Specular Light-Reflection Sweep */}
       <div
+        ref={glareRef}
         aria-hidden="true"
-        style={{
-          opacity: style.hovered ? 0.16 : 0,
-          background: `radial-gradient(circle at ${style.glareX}% ${style.glareY}%, rgba(255,255,255,0.7), transparent 55%)`,
-        }}
-        className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300 z-20"
+        className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 z-20"
       />
     </div>
   );

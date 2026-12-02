@@ -26,7 +26,7 @@ export default function GroupLayout({ children }: { children: ReactNode }) {
       <CustomCursor />
       <PageTransition />
       <Header />
-      <main className={cn("flex-1 relative", !isHome && "pt-20")}>{children}</main>
+      <main className={cn("flex-1 relative", !isHome && "pt-28")}>{children}</main>
       <Suspense fallback={null}>
         <PriceBar />
       </Suspense>

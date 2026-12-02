@@ -67,7 +67,7 @@ export function SelectionBreakdownDrawer({
             <span>Total</span>
             <span className="tabular-nums">{formatPrice(pricing.totalPrice)}</span>
           </div>
-          <p className="text-xs text-emerald-700 pt-1">Estimated Ship-By Date: <strong>{pricing.shipByDate}</strong></p>
+          <p className="text-xs text-theme-accent pt-1">Estimated Ship-By Date: <strong>{pricing.shipByDate}</strong></p>
         </div>
       </div>
     </Sheet>

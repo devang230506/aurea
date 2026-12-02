@@ -32,7 +32,7 @@ export function PageTransition() {
       )}
     >
       <div className="flex flex-col items-center gap-2">
-        <span className="font-serif text-3xl tracking-[0.25em] text-theme-accent uppercase">AUREA</span>
+        <span className="font-serif text-3xl tracking-[0.25em] text-theme-accent-text uppercase">AUREA</span>
         <span className="font-sans text-fluid-label tracking-[0.16em] text-theme-muted uppercase">
           Fine Jewellery
         </span>

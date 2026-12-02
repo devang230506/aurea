@@ -210,7 +210,7 @@ export function TopFilterBar() {
   ).length;
 
   return (
-    <div className="bg-white/95 backdrop-blur-md border border-line/90 rounded-3xl p-6 md:p-8 mb-10 space-y-7 shadow-[0_12px_40px_rgba(26,26,26,0.04)]">
+    <div className="bg-theme-surface/95 text-theme-text backdrop-blur-md border border-theme-border rounded-3xl p-6 md:p-8 mb-10 space-y-7 shadow-[0_12px_40px_rgba(26,26,26,0.04)]">
       {/* Row 1: Origin Toggle + Diamond Shape Selector */}
       <div className="space-y-4 pb-6 border-b border-line/80">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -229,8 +229,8 @@ export function TopFilterBar() {
                   className={cn(
                     "px-3.5 py-1.5 rounded-full font-medium transition-all",
                     origin === o.val
-                      ? "bg-ink text-white shadow-sm"
-                      : "text-ink-soft hover:text-ink"
+                      ? "bg-theme-emerald text-theme-emerald-fg shadow-sm"
+                      : "text-theme-soft hover:text-theme-text"
                   )}
                 >
                   {o.label}
@@ -262,8 +262,8 @@ export function TopFilterBar() {
                 className={cn(
                   "flex flex-col items-center justify-center min-w-[76px] py-2.5 px-2.5 rounded-xl border transition-all duration-200 whitespace-nowrap",
                   active
-                    ? "border-gold bg-gold/[0.06] ring-1 ring-gold/60 shadow-sm text-ink -translate-y-0.5"
-                    : "border-line/70 bg-bg/50 hover:bg-white hover:border-gold/50 text-ink-soft hover:text-ink"
+                    ? "border-gold bg-gold/[0.08] ring-1 ring-gold/60 shadow-sm text-theme-text -translate-y-0.5"
+                    : "border-theme-border bg-theme-bg/60 hover:bg-theme-elevated hover:border-theme-accent text-theme-soft hover:text-theme-text"
                 )}
                 role="checkbox"
                 aria-checked={active}
@@ -346,8 +346,8 @@ export function TopFilterBar() {
                     className={cn(
                       "py-2.5 text-xs font-semibold tracking-wider rounded-xl border transition-all",
                       active
-                        ? "border-ink bg-ink text-white shadow-sm"
-                        : "border-line bg-bg/40 text-ink-soft hover:border-gold hover:bg-white hover:text-ink"
+                        ? "border-theme-accent bg-theme-emerald text-theme-emerald-fg shadow-sm"
+                        : "border-theme-border bg-theme-bg/50 text-theme-soft hover:border-theme-accent hover:bg-theme-elevated hover:text-theme-text"
                     )}
                   >
                     {cert}
@@ -433,8 +433,8 @@ export function TopFilterBar() {
               className={cn(
                 "px-3.5 py-2 text-xs font-medium rounded-full border transition-all",
                 returnFilter === "true"
-                  ? "border-ink bg-ink text-white shadow-sm"
-                  : "border-line bg-bg/50 text-ink-soft hover:border-gold hover:bg-white"
+                  ? "border-theme-accent bg-theme-emerald text-theme-emerald-fg shadow-sm"
+                  : "border-theme-border bg-theme-bg/60 text-theme-soft hover:border-theme-accent hover:bg-theme-elevated"
               )}
             >
               Returnable (R)
@@ -445,8 +445,8 @@ export function TopFilterBar() {
               className={cn(
                 "px-3.5 py-2 text-xs font-medium rounded-full border transition-all",
                 returnFilter === "false"
-                  ? "border-ink bg-ink text-white shadow-sm"
-                  : "border-line bg-bg/50 text-ink-soft hover:border-gold hover:bg-white"
+                  ? "border-theme-accent bg-theme-emerald text-theme-emerald-fg shadow-sm"
+                  : "border-theme-border bg-theme-bg/60 text-theme-soft hover:border-theme-accent hover:bg-theme-elevated"
               )}
             >
               Final Sale (F)
@@ -457,8 +457,8 @@ export function TopFilterBar() {
               className={cn(
                 "px-3.5 py-2 text-xs font-medium rounded-full border transition-all inline-flex items-center gap-1.5",
                 crazyDeals
-                  ? "border-gold bg-gold text-white shadow-sm"
-                  : "border-line bg-bg/50 text-ink-soft hover:border-gold hover:bg-white"
+                  ? "border-theme-accent bg-theme-accent text-theme-accent-fg shadow-sm"
+                  : "border-theme-border bg-theme-bg/60 text-theme-soft hover:border-theme-accent hover:bg-theme-elevated"
               )}
             >
               <Sparkles className="w-3.5 h-3.5" />
@@ -469,7 +469,7 @@ export function TopFilterBar() {
               <button
                 type="button"
                 onClick={() => router.push("/diamonds", { scroll: false })}
-                className="px-3 py-2 text-xs font-medium text-gold-dark hover:text-ink inline-flex items-center gap-1.5 transition-colors"
+                className="px-3 py-2 text-xs font-medium text-theme-accent hover:text-theme-text inline-flex items-center gap-1.5 transition-colors"
               >
                 Reset ({activeFilterCount}) <RotateCcw className="w-3.5 h-3.5" />
               </button>
@@ -479,7 +479,7 @@ export function TopFilterBar() {
           <button
             type="button"
             onClick={() => setShowAdvanced((s) => !s)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-line bg-bg/60 hover:bg-white hover:border-gold text-xs font-semibold text-ink transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-theme-border bg-theme-bg/70 hover:bg-theme-elevated hover:border-theme-accent text-xs font-semibold text-theme-text transition-all"
           >
             <SlidersHorizontal className="w-3.5 h-3.5 text-gold-dark" />
             Advanced Filters

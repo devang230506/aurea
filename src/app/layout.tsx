@@ -23,18 +23,17 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "AUREA — Certified Diamonds & Bespoke Rings",
-  description: "Natural & Lab-Grown Diamonds. GIA/IGI/GCAL Certified. Design your ring in our Design Lab.",
+  title: "AUREA — Ethical Diamonds & Emerald Atelier",
+  description: "Natural & Lab-Grown Diamonds. GIA/IGI/GCAL Certified. Design your ring in our 3D Design Lab.",
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf8f4" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0b0e" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f4ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#071a15" },
   ],
 };
 
-// Pre-hydration script prevents flash of wrong theme before React mounts (defaults to light)
 const THEME_INIT_SCRIPT = `
 (function() {
   try {

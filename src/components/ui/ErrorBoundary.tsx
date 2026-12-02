@@ -31,14 +31,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     if (this.state.hasError) {
       return (
         this.props.fallback ?? (
-          <div className="rounded-xl border border-line bg-bg-alt p-6 text-center space-y-2">
-            <p className="font-serif text-base font-medium text-ink">
+          <div className="rounded-xl border border-theme-border bg-theme-elevated p-6 text-center space-y-2">
+            <p className="font-serif text-base font-medium text-theme-text">
               Interactive view temporarily unavailable
             </p>
             <button
               type="button"
               onClick={() => this.setState({ hasError: false })}
-              className="text-xs font-medium text-gold-dark underline"
+              className="text-xs font-medium text-theme-accent-text underline"
             >
               Retry
             </button>

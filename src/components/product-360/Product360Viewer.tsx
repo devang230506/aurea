@@ -84,7 +84,7 @@ export function Product360Viewer({ config }: { config: Product360Config }) {
 
       {enableZoom && <ZoomControls zoom={zoom} onZoomIn={zoomIn} onZoomOut={zoomOut} onReset={resetView} />}
 
-      <div className="absolute bottom-3 left-3 z-20 px-3 py-1 bg-white/90 backdrop-blur-sm border border-line rounded-full text-[11px] font-medium text-ink-soft pointer-events-none">
+      <div className="absolute bottom-3 left-3 z-20 px-3 py-1 bg-theme-surface/90 backdrop-blur-sm border border-theme-border rounded-full text-[11px] font-medium text-theme-text pointer-events-none">
         360° • Frame {frameIndex + 1}/{totalFrames}
       </div>
 

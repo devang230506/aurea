@@ -55,7 +55,7 @@ export function DiamondGrid({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-ink text-white/95 text-[11px] font-semibold uppercase tracking-[0.14em]">
+              <tr className="bg-theme-emerald text-theme-emerald-fg text-[11px] font-semibold uppercase tracking-[0.14em]">
                 <th className="py-4 px-5">Shape &amp; Origin</th>
                 <th className="py-4 px-4">Price</th>
                 <th className="py-4 px-4">Carat</th>
@@ -76,7 +76,7 @@ export function DiamondGrid({
                       className={cn(
                         "cursor-pointer transition-colors",
                         isSelected
-                          ? "bg-ink text-white"
+                          ? "bg-theme-emerald text-theme-emerald-fg"
                           : isExpanded
                           ? "bg-bg-alt text-ink"
                           : "hover:bg-bg/80 text-ink"
@@ -128,7 +128,7 @@ export function DiamondGrid({
                     </tr>
 
                     {isExpanded && (
-                      <tr className="bg-white animate-fade-in">
+                      <tr className="bg-theme-surface text-theme-text animate-fade-in">
                         <td colSpan={7} className="p-6 border-t border-line">
                           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 flex-1">

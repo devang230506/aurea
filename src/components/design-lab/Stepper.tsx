@@ -21,10 +21,10 @@ export function Stepper({ steps, currentStep, onStepClick }: StepperProps) {
               className={cn(
                 "flex items-center justify-center w-8 h-8 rounded-full text-xs font-medium transition-colors",
                 currentStep > step.id
-                  ? "bg-gold text-white cursor-pointer"
+                  ? "bg-theme-accent text-theme-accent-fg cursor-pointer"
                   : currentStep === step.id
-                  ? "bg-ink text-white"
-                  : "bg-line text-muted cursor-default"
+                  ? "bg-theme-emerald text-theme-emerald-fg"
+                  : "bg-theme-border text-theme-muted cursor-default"
               )}
             >
               {currentStep > step.id ? "✓" : step.id}

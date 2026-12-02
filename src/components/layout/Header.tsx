@@ -2,35 +2,46 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Calendar,
+  ChevronDown,
+  Heart,
+  Menu,
+  Search,
+  ShoppingBag,
+  User,
+  X,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
+import { MEGA_MENU_ITEMS } from "@/lib/emerald-content";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { useCart } from "@/lib/contexts/CartContext";
-import { AmbientSoundToggle } from "@/components/motion/AmbientSoundToggle";
 import { GemModeToggle } from "@/components/motion/GemModeToggle";
+import { AnnouncementBar } from "./AnnouncementBar";
+import { MegaMenu } from "./MegaMenu";
 import { CartDrawer } from "./CartDrawer";
-
-const NAV_ITEMS = [
-  { href: "/", label: "Home" },
-  { href: "/diamonds", label: "Diamonds" },
-  { href: "/design-lab", label: "Design Lab" },
-  { href: "/product/solitaire-ring", label: "360° Studio" },
-  { href: "/#popular-styles", label: "Popular Styles" },
-];
 
 export function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const { itemCount, drawerOpen, openDrawer, closeDrawer } = useCart();
 
+  const isHome = pathname === "/";
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [expandedMobileId, setExpandedMobileId] = useState<string | null>(
+    "engagement-rings"
+  );
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
+  const [activeMegaId, setActiveMegaId] = useState<string | null>(null);
+
   const lastY = useRef(0);
+  const openTimerRef = useRef<number | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     let rafId = 0;
@@ -39,8 +50,9 @@ export function Header() {
       rafId = requestAnimationFrame(() => {
         const y = window.scrollY;
         setIsScrolled(y > 24);
-        if (y > 140 && y > lastY.current + 8) {
+        if (y > 160 && y > lastY.current + 8) {
           setIsHidden(true);
+          setActiveMegaId(null);
         } else if (y < lastY.current - 8 || y <= 80) {
           setIsHidden(false);
         }
@@ -55,148 +67,257 @@ export function Header() {
     };
   }, []);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setActiveMegaId(null);
+        setSearchOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (openTimerRef.current) window.clearTimeout(openTimerRef.current);
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    };
+  }, []);
+
+  const cancelTimers = useCallback(() => {
+    if (openTimerRef.current) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  const handleOpenMega = useCallback(
+    (id: string) => {
+      cancelTimers();
+      openTimerRef.current = window.setTimeout(() => {
+        setActiveMegaId(id);
+      }, 95);
+    },
+    [cancelTimers]
+  );
+
+  const handleCloseMegaDelayed = useCallback(() => {
+    cancelTimers();
+    closeTimerRef.current = window.setTimeout(() => {
+      setActiveMegaId(null);
+    }, 150);
+  }, [cancelTimers]);
+
+  const activeMegaItem =
+    MEGA_MENU_ITEMS.find((item) => item.id === activeMegaId) ?? null;
+
+  const overDarkHero = isHome && !isScrolled && activeMegaId === null;
+
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const q = searchQuery.trim();
     setSearchOpen(false);
+    setMobileOpen(false);
     router.push(q ? `/diamonds?q=${encodeURIComponent(q)}` : "/diamonds");
   };
 
   return (
-    <header
+    <>
+      <header
+        onMouseLeave={handleCloseMegaDelayed}
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
-        isHidden && !mobileOpen && !searchOpen ? "-translate-y-full" : "translate-y-0",
-        isScrolled
-          ? "bg-theme-overlay backdrop-blur-md border-b border-theme-border shadow-sm"
-          : "bg-transparent border-b border-transparent"
+        "fixed top-0 left-0 right-0 z-50 transition-transform duration-300",
+        isHidden && !mobileOpen && !searchOpen && activeMegaId === null
+          ? "-translate-y-full"
+          : "translate-y-0"
       )}
     >
+      <AnnouncementBar />
+
       <div
         className={cn(
-          "max-w-container mx-auto px-6 flex items-center justify-between gap-4 transition-all duration-300",
-          isScrolled ? "py-2.5" : "py-4"
+          "relative transition-colors duration-300 border-b",
+          overDarkHero
+            ? "bg-theme-emerald/95 backdrop-blur-md border-theme-accent/25 text-theme-emerald-fg"
+            : "bg-theme-surface/95 backdrop-blur-md border-theme-border text-theme-text shadow-sm"
         )}
       >
-        <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="AUREA Home">
-          <span className="font-serif text-xl md:text-2xl font-medium tracking-tight text-theme-text">
-            AUREA
-          </span>
-          <span className="hidden sm:inline-block w-px h-4 mx-1 bg-theme-border" />
-          <span className="text-fluid-label tracking-[0.12em] uppercase font-sans font-medium text-theme-accent">
-            Fine Jewellery
-          </span>
-        </Link>
+        <div
+          className={cn(
+            "max-w-container mx-auto px-4 sm:px-6 flex items-center justify-between gap-3 transition-all duration-300",
+            isScrolled ? "py-1.5" : "py-2.5"
+          )}
+        >
+          <Link
+            href="/"
+            onClick={() => setActiveMegaId(null)}
+            className="flex items-center gap-2 shrink-0 min-h-[44px]"
+            aria-label="AUREA Home"
+          >
+            <span className="font-serif text-xl sm:text-2xl font-normal tracking-tight">
+              AUREA
+            </span>
+            <span className="hidden 2xl:inline-block w-px h-4 mx-1 bg-current opacity-20" />
+            <span
+              className={cn(
+                "hidden 2xl:inline-block text-[10px] tracking-[0.16em] uppercase font-sans font-semibold",
+                overDarkHero ? "text-theme-champagne-soft" : "text-theme-accent-text"
+              )}
+            >
+              Fine Jewellery
+            </span>
+          </Link>
 
-        {/* Nav Links with Animated Underline + Hover Swap-Text */}
-        <nav className="hidden lg:flex items-center gap-7" aria-label="Main navigation">
-          {NAV_ITEMS.map((item) => {
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "group relative py-1 text-fluid-label uppercase tracking-[0.12em] font-medium transition-colors overflow-hidden",
-                  active
-                    ? "text-theme-accent font-medium"
-                    : "text-theme-soft hover:text-theme-text"
-                )}
-              >
-                <span className="block transition-transform duration-300 group-hover:-translate-y-full">
-                  {item.label}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="absolute left-0 top-1 block translate-y-full transition-transform duration-300 group-hover:translate-y-0 text-theme-accent"
+          <nav
+            className="hidden lg:flex items-center gap-2.5 xl:gap-4"
+            aria-label="Main navigation"
+          >
+            {MEGA_MENU_ITEMS.map((item) => {
+              const active = activeMegaId === item.id;
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  onMouseEnter={() => handleOpenMega(item.id)}
+                  onFocus={() => setActiveMegaId(item.id)}
+                  onClick={() => setActiveMegaId(null)}
+                  aria-expanded={active}
+                  className={cn(
+                    "relative inline-flex items-center min-h-[44px] px-1 text-[11px] xl:text-xs font-medium tracking-[0.04em] whitespace-nowrap transition-colors",
+                    active
+                      ? overDarkHero
+                        ? "text-theme-champagne-soft"
+                        : "text-theme-accent-text"
+                      : overDarkHero
+                      ? "text-theme-emerald-fg/95 hover:text-theme-champagne-soft"
+                      : "text-theme-soft hover:text-theme-text"
+                  )}
                 >
                   {item.label}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "absolute bottom-0 left-0 right-0 h-[1px] bg-theme-accent origin-left transition-transform duration-300",
-                    active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-                  )}
-                />
-              </Link>
-            );
-          })}
-        </nav>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute bottom-1.5 left-0 right-0 h-[1.5px] bg-theme-accent origin-left transition-transform duration-200",
+                      active ? "scale-x-100" : "scale-x-0"
+                    )}
+                  />
+                </Link>
+              );
+            })}
+          </nav>
 
-        <div className="flex items-center gap-1 sm:gap-2">
-          {searchOpen ? (
-            <form onSubmit={handleSearchSubmit} className="hidden sm:flex items-center gap-1.5">
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search GIA, Oval, Solitaire..."
-                aria-label="Search diamonds and jewelry"
-                autoFocus
-                className="w-52 px-3 py-1.5 text-xs rounded-btn border border-theme-border bg-theme-surface text-theme-text placeholder:text-theme-muted focus:border-theme-accent focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={() => setSearchOpen(false)}
-                aria-label="Close search"
-                className="p-2 text-theme-soft hover:text-theme-text"
+          <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
+            <Link
+              href="/#showroom"
+              className={cn(
+                "hidden xl:inline-flex items-center gap-1.5 mr-1 px-3.5 py-2 rounded-pill border text-[11px] font-medium tracking-[0.04em] transition-colors whitespace-nowrap min-h-[44px]",
+                overDarkHero
+                  ? "border-theme-accent/60 text-theme-emerald-fg hover:bg-theme-accent hover:text-theme-accent-fg"
+                  : "border-theme-border text-theme-text hover:border-theme-accent hover:text-theme-accent-text"
+              )}
+            >
+              <Calendar className={cn("w-3.5 h-3.5", overDarkHero ? "text-theme-accent" : "text-theme-accent-text")} aria-hidden="true" />
+              Book appointment
+            </Link>
+
+            {searchOpen ? (
+              <form onSubmit={handleSearchSubmit} className="hidden sm:flex items-center gap-1">
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search GIA, Oval, Solitaire..."
+                  aria-label="Search diamonds and jewelry"
+                  autoFocus
+                  className="w-44 px-3 py-1.5 text-xs rounded-btn border border-theme-border bg-theme-bg text-theme-text placeholder:text-theme-muted focus:border-theme-accent focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(false)}
+                  aria-label="Close search"
+                  className="p-2 hover:text-theme-accent"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </form>
+            ) : (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="hidden sm:flex min-h-[44px] min-w-[44px] text-current hover:text-theme-accent"
+                onClick={() => setSearchOpen(true)}
+                aria-label="Open search"
               >
-                <X className="w-4 h-4" />
-              </button>
-            </form>
-          ) : (
+                <Search className="w-4 h-4" />
+              </Button>
+            )}
+
+            <Link
+              href="/design-lab"
+              className="hidden md:inline-flex items-center justify-center min-h-[44px] min-w-[44px] hover:text-theme-accent transition-colors"
+              aria-label="Saved designs and Design Lab"
+            >
+              <Heart className="w-4 h-4" />
+            </Link>
+
+            <GemModeToggle />
+
+            <Link
+              href="/#newsletter"
+              className="hidden sm:inline-flex items-center justify-center min-h-[44px] min-w-[44px] hover:text-theme-accent transition-colors"
+              aria-label="Private client account and offers"
+            >
+              <User className="w-4 h-4" />
+            </Link>
+
+            <button
+              type="button"
+              onClick={openDrawer}
+              className="relative inline-flex items-center justify-center min-h-[44px] min-w-[44px] hover:text-theme-accent transition-colors"
+              aria-label={`Open bag (${itemCount} items)`}
+            >
+              <ShoppingBag className="w-4 h-4" />
+              {itemCount > 0 && (
+                <span className="absolute top-1.5 right-1 w-4 h-4 bg-theme-accent text-theme-accent-fg text-[10px] font-bold rounded-full flex items-center justify-center tabular-nums">
+                  {itemCount > 9 ? "9+" : itemCount}
+                </span>
+              )}
+            </button>
+
             <Button
               variant="ghost"
               size="sm"
-              className="hidden sm:flex min-h-[44px] min-w-[44px] text-theme-soft hover:text-theme-text hover:bg-theme-elevated"
-              onClick={() => setSearchOpen(true)}
-              aria-label="Open search"
+              className="lg:hidden min-h-[44px] min-w-[44px] text-current"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open navigation menu"
             >
-              <Search className="w-5 h-5" />
+              <Menu className="w-5 h-5" />
             </Button>
-          )}
-
-          <AmbientSoundToggle />
-          <GemModeToggle />
-
-          <Link
-            href="/#newsletter"
-            className="hidden sm:inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-theme-soft hover:text-theme-text transition-colors"
-            aria-label="Account and member offers"
-          >
-            <User className="w-5 h-5" />
-          </Link>
-
-          <button
-            type="button"
-            onClick={openDrawer}
-            className="relative inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-theme-soft hover:text-theme-text transition-colors"
-            aria-label={`Open bag (${itemCount} items)`}
-          >
-            <ShoppingBag className="w-5 h-5" />
-            {itemCount > 0 && (
-              <span className="absolute top-1 right-1 w-5 h-5 bg-theme-accent text-theme-accent-fg text-[10px] font-bold rounded-full flex items-center justify-center tabular-nums">
-                {itemCount > 9 ? "9+" : itemCount}
-              </span>
-            )}
-          </button>
-
-          <Button
-            variant="ghost"
-            size="sm"
-            className="lg:hidden min-h-[44px] min-w-[44px] text-theme-text hover:bg-theme-elevated"
-            onClick={() => setMobileOpen(true)}
-            aria-label="Open navigation menu"
-          >
-            <Menu className="w-6 h-6" />
-          </Button>
+          </div>
         </div>
+
+        <MegaMenu
+          item={activeMegaItem}
+          onMouseEnter={cancelTimers}
+          onMouseLeave={handleCloseMegaDelayed}
+          onClose={() => setActiveMegaId(null)}
+        />
       </div>
+    </header>
 
       <CartDrawer open={drawerOpen} onClose={closeDrawer} />
 
-      <Sheet open={mobileOpen} onClose={() => setMobileOpen(false)} title="Menu" side="right">
+      <Sheet
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        title="AUREA Menu"
+        side="right"
+      >
         <form onSubmit={handleSearchSubmit} className="mb-5">
           <input
             type="search"
@@ -204,22 +325,79 @@ export function Header() {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search diamonds, shapes, rings..."
             aria-label="Search diamonds"
-            className="w-full px-3 py-2.5 text-sm rounded-btn border border-line bg-bg text-ink focus:border-gold focus:outline-none"
+            className="w-full px-3 py-2.5 text-sm rounded-btn border border-theme-border bg-theme-surface text-theme-text placeholder:text-theme-muted focus:border-theme-accent focus:outline-none"
           />
         </form>
-        <nav className="flex flex-col gap-2" aria-label="Mobile navigation">
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setMobileOpen(false)}
-              className="text-left py-3 text-base font-medium text-ink-soft hover:text-ink transition-colors border-b border-line/50"
-            >
-              {item.label}
-            </Link>
-          ))}
+
+        <nav className="flex flex-col divide-y divide-theme-border/60" aria-label="Mobile navigation">
+          {MEGA_MENU_ITEMS.map((item) => {
+            const expanded = expandedMobileId === item.id;
+            return (
+              <div key={item.id} className="py-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setExpandedMobileId(expanded ? null : item.id)
+                  }
+                  aria-expanded={expanded}
+                  className="w-full min-h-[44px] flex items-center justify-between py-2.5 text-left text-sm font-medium text-theme-text hover:text-theme-accent transition-colors"
+                >
+                  <span>{item.label}</span>
+                  <ChevronDown
+                    className={cn(
+                      "w-4 h-4 text-theme-muted transition-transform duration-200",
+                      expanded && "rotate-180 text-theme-accent"
+                    )}
+                    aria-hidden="true"
+                  />
+                </button>
+                {expanded && (
+                  <div className="pb-3 pl-2 space-y-3">
+                    {item.columns.slice(0, 3).map((col) => (
+                      <div key={col.heading} className="space-y-1">
+                        <p className="text-[10px] uppercase tracking-[0.12em] font-semibold text-theme-accent">
+                          {col.heading}
+                        </p>
+                        <ul className="space-y-1">
+                          {col.links.map((link) => (
+                            <li key={link.label}>
+                              <Link
+                                href={link.href}
+                                onClick={() => setMobileOpen(false)}
+                                className="block py-1 text-xs text-theme-soft hover:text-theme-text"
+                              >
+                                {link.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </nav>
+
+        <div className="mt-6 pt-5 border-t border-theme-border space-y-2.5">
+          <Link
+            href="/#showroom"
+            onClick={() => setMobileOpen(false)}
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-btn bg-theme-emerald text-theme-emerald-fg text-xs font-medium uppercase tracking-[0.1em]"
+          >
+            <Calendar className="w-4 h-4 text-theme-accent" aria-hidden="true" />
+            Book Appointment
+          </Link>
+          <Link
+            href="/design-lab"
+            onClick={() => setMobileOpen(false)}
+            className="w-full min-h-[44px] inline-flex items-center justify-center rounded-btn border border-theme-border text-xs font-medium uppercase tracking-[0.1em] text-theme-text"
+          >
+            Open 3D Design Lab
+          </Link>
+        </div>
       </Sheet>
-    </header>
+    </>
   );
 }

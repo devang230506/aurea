@@ -1,18 +1,23 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer, OrbitControls } from "@react-three/drei";
 import { Check, Sparkles } from "lucide-react";
 import type { Group } from "three";
-import { Reveal } from "@/components/motion/Reveal";
+import { EditorialSectionHeader, FacetCornerOrnaments } from "@/components/ui/SignatureElements";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { useCart } from "@/lib/contexts/CartContext";
 import { useViewportVisibility } from "@/lib/hooks/useViewportVisibility";
 import { useDeviceCapability } from "@/lib/hooks/useDeviceCapability";
 import { useTheme } from "@/lib/contexts/ThemeContext";
+import {
+  acquireWebGLSlot,
+  releaseWebGLSlot,
+  subscribeWebGLSlot,
+} from "@/lib/viewer-3d/context-registry";
 import { DIAMONDS } from "@/lib/data";
 import { cn, formatPrice } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
@@ -36,62 +41,107 @@ const CARATS_3D = [
   { value: 2.5, label: "2.50 ct", price: 4200 },
 ] as const;
 
+type CameraViewPreset = "studio" | "profile" | "top";
+
+const PRONG_ANGLES = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
+
 function LiveRingMesh({
   metalColor,
   shape,
   caratScale,
   isDark,
+  viewPreset,
 }: {
   metalColor: string;
   shape: string;
   caratScale: number;
   isDark: boolean;
+  viewPreset: CameraViewPreset;
 }) {
   const ref = useRef<Group>(null);
-  useFrame((_, delta) => {
-    if (ref.current) ref.current.rotation.y += delta * 0.25;
+  const rigRef = useRef<Group>(null);
+
+  useFrame((state, delta) => {
+    if (ref.current) {
+      ref.current.rotation.y += delta * 0.28;
+    }
+    if (rigRef.current) {
+      const targetX = viewPreset === "top" ? 1.15 : viewPreset === "profile" ? 0.12 : 0.45;
+      const targetZ = viewPreset === "profile" ? 0.35 : 0;
+      rigRef.current.rotation.x += (targetX - rigRef.current.rotation.x) * Math.min(1, delta * 4.5);
+      rigRef.current.rotation.z += (targetZ - rigRef.current.rotation.z) * Math.min(1, delta * 4.5);
+      rigRef.current.position.y = Math.sin(state.clock.elapsedTime * 1.1) * 0.03;
+    }
   });
 
   return (
     <>
-      <color attach="background" args={[isDark ? "#0b0b0e" : "#f3f1ec"]} />
+      <color attach="background" args={[isDark ? "#05130f" : "#efeae0"]} />
       <Environment resolution={128} frames={1}>
-        <Lightformer intensity={2.4} position={[0, 5, 0]} scale={[8, 8, 1]} rotation={[Math.PI / 2, 0, 0]} />
+        <Lightformer intensity={2.6} position={[0, 5, 0]} scale={[8, 8, 1]} rotation={[Math.PI / 2, 0, 0]} />
+        <Lightformer intensity={1.8} position={[4, 2, 4]} scale={[5, 4, 1]} color="#fff7e6" />
+        <Lightformer intensity={1.4} position={[-4, 1, -3]} scale={[5, 4, 1]} color="#c9aa6b" />
       </Environment>
-      <group ref={ref} rotation={[0.45, 0, 0]} scale={1.15}>
-        <mesh>
-          <torusGeometry args={[1.05, 0.11, 24, 64]} />
-          <meshStandardMaterial color={metalColor} metalness={0.95} roughness={0.14} />
-        </mesh>
+      <group ref={rigRef} rotation={[0.45, 0, 0]} scale={1.16}>
+        <group ref={ref}>
+          {/* Sculpted ring band */}
+          <mesh>
+            <torusGeometry args={[1.05, 0.105, 28, 72]} />
+            <meshStandardMaterial color={metalColor} metalness={0.96} roughness={0.13} />
+          </mesh>
 
-        <group position={[0, 1.25, 0]} scale={caratScale}>
-          {shape === "Princess" || shape === "Emerald" ? (
-            <mesh>
-              <boxGeometry args={[0.48, 0.34, shape === "Emerald" ? 0.66 : 0.48]} />
-              <meshPhysicalMaterial
-                color="#f8fafc"
-                roughness={0.04}
-                metalness={0.22}
-                ior={2.417}
-                iridescence={1}
-                clearcoat={1}
-                flatShading
-              />
+          {/* Subtle champagne inner comfort-fit gallery collar */}
+          <mesh position={[0, 1.05, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.24 * caratScale, 0.025, 12, 32]} />
+            <meshStandardMaterial color={metalColor} metalness={0.96} roughness={0.14} />
+          </mesh>
+
+          {/* Four tapered prongs */}
+          {PRONG_ANGLES.map((angle, idx) => (
+            <mesh
+              key={idx}
+              position={[
+                Math.cos(angle) * 0.25 * caratScale,
+                1.2 + 0.04 * caratScale,
+                Math.sin(angle) * 0.25 * caratScale,
+              ]}
+              rotation={[Math.sin(angle) * 0.14, 0, -Math.cos(angle) * 0.14]}
+            >
+              <cylinderGeometry args={[0.018, 0.028, 0.36 * caratScale, 10]} />
+              <meshStandardMaterial color={metalColor} metalness={0.96} roughness={0.13} />
             </mesh>
-          ) : (
-            <mesh scale={shape === "Oval" ? [0.85, 1, 1.25] : [1, 1, 1]}>
-              <cylinderGeometry args={[0.22, 0.38, 0.34, 16]} />
-              <meshPhysicalMaterial
-                color="#f8fafc"
-                roughness={0.04}
-                metalness={0.22}
-                ior={2.417}
-                iridescence={1}
-                clearcoat={1}
-                flatShading
-              />
-            </mesh>
-          )}
+          ))}
+
+          {/* Center diamond geometry */}
+          <group position={[0, 1.27, 0]} scale={caratScale}>
+            {shape === "Princess" || shape === "Emerald" ? (
+              <mesh>
+                <boxGeometry args={[0.48, 0.34, shape === "Emerald" ? 0.66 : 0.48]} />
+                <meshPhysicalMaterial
+                  color="#f8fafc"
+                  roughness={0.03}
+                  metalness={0.22}
+                  ior={2.417}
+                  iridescence={1}
+                  clearcoat={1}
+                  flatShading
+                />
+              </mesh>
+            ) : (
+              <mesh scale={shape === "Oval" ? [0.85, 1, 1.26] : [1, 1, 1]}>
+                <cylinderGeometry args={[0.22, 0.38, 0.34, 16]} />
+                <meshPhysicalMaterial
+                  color="#f8fafc"
+                  roughness={0.03}
+                  metalness={0.22}
+                  ior={2.417}
+                  iridescence={1}
+                  clearcoat={1}
+                  flatShading
+                />
+              </mesh>
+            )}
+          </group>
         </group>
       </group>
     </>
@@ -107,12 +157,31 @@ export function RingConfiguratorTeaser() {
   const [metalId, setMetalId] = useState<(typeof METALS_3D)[number]["id"]>("18k-yg");
   const [shapeId, setShapeId] = useState<(typeof SHAPES_3D)[number]["id"]>("Round");
   const [caratIdx, setCaratIdx] = useState(1);
+  const [viewPreset, setViewPreset] = useState<CameraViewPreset>("studio");
   const [added, setAdded] = useState(false);
 
   const metal = METALS_3D.find((m) => m.id === metalId) ?? METALS_3D[0];
   const shape = SHAPES_3D.find((s) => s.id === shapeId) ?? SHAPES_3D[0];
   const carat = CARATS_3D[caratIdx];
   const isDark = resolvedTheme === "dark";
+  const [ownsSlot, setOwnsSlot] = useState(false);
+
+  useEffect(() => {
+    const slotId = "home-teaser-ring";
+    const unsubscribe = subscribeWebGLSlot((owner) => {
+      setOwnsSlot(owner === slotId);
+    });
+    if (isActive && !isMobile && !isLowPower) {
+      setOwnsSlot(acquireWebGLSlot(slotId, 2));
+    } else {
+      releaseWebGLSlot(slotId);
+      setOwnsSlot(false);
+    }
+    return () => {
+      unsubscribe();
+      releaseWebGLSlot(slotId);
+    };
+  }, [isActive, isMobile, isLowPower]);
 
   const totalPrice = useMemo(
     () => 650 + metal.delta + shape.delta + carat.price,
@@ -152,15 +221,28 @@ export function RingConfiguratorTeaser() {
       id="ring-configurator"
       ref={ref}
       aria-labelledby="configurator-heading"
-      className="py-section-y bg-theme-bg text-theme-text border-b border-theme-border"
+      className="py-section-y bg-theme-bg facet-pattern-light text-theme-text border-b border-theme-border"
     >
-      <div className="max-w-container mx-auto px-6">
-        <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-10 items-center rounded-card border border-theme-border bg-theme-surface p-6 sm:p-10">
+      <div className="max-w-container mx-auto px-4 sm:px-6">
+        <EditorialSectionHeader
+          number="06"
+          eyebrow="3D Atelier Studio"
+          headingId="configurator-heading"
+          title={
+            <>
+              Design your own <em className="italic text-theme-accent">bespoke</em> solitaire
+            </>
+          }
+          subtitle="Preview precious alloys, diamond geometry, and carat scale from every angle before commissioning."
+        />
+
+        <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-10 items-center rounded-card border border-theme-border bg-theme-surface p-6 sm:p-10 shadow-emerald">
           <div
             data-cursor="drag"
-            className="relative aspect-square max-h-[420px] w-full rounded-card border border-theme-border bg-theme-elevated overflow-hidden"
+            className="relative aspect-[4/4.2] max-h-[450px] w-full arch-frame border border-theme-accent/45 bg-theme-elevated overflow-hidden shadow-emerald"
           >
-            {isMobile || isLowPower || !hasEntered ? (
+            <FacetCornerOrnaments subtle />
+            {isMobile || isLowPower || !hasEntered || !ownsSlot ? (
               <Image
                 src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=900&q=85"
                 alt={`${carat.label} ${shape.label} ring in ${metal.label}`}
@@ -171,7 +253,7 @@ export function RingConfiguratorTeaser() {
               />
             ) : (
               <Canvas
-                frameloop={isActive ? "always" : "never"}
+                frameloop={isActive && ownsSlot ? "always" : "never"}
                 dpr={[1, 1.5]}
                 camera={{ position: [0, 1.4, 3.6], fov: 38 }}
               >
@@ -183,6 +265,7 @@ export function RingConfiguratorTeaser() {
                   shape={shape.id}
                   caratScale={0.78 + carat.value * 0.22}
                   isDark={isDark}
+                  viewPreset={viewPreset}
                 />
                 <OrbitControls enableZoom={false} enablePan={false} />
               </Canvas>
@@ -190,21 +273,37 @@ export function RingConfiguratorTeaser() {
             <span className="pointer-events-none absolute bottom-3 left-3 rounded-chip bg-theme-overlay border border-theme-border px-3 py-1 font-sans text-fluid-label uppercase tracking-[0.1em] text-theme-text">
               {isMobile || isLowPower ? "Studio Ring Preview" : "Live 3D Preview · Drag to rotate"}
             </span>
+            {!isMobile && !isLowPower && (
+              <div className="absolute top-3 left-3 flex items-center gap-1.5" role="group" aria-label="3D ring camera angles">
+                {(
+                  [
+                    { id: "studio", label: "3/4 Studio" },
+                    { id: "profile", label: "Profile" },
+                    { id: "top", label: "Top Cut" },
+                  ] as const
+                ).map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => setViewPreset(preset.id)}
+                    className={cn(
+                      "rounded-chip border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] transition-colors backdrop-blur-sm",
+                      viewPreset === preset.id
+                        ? "border-theme-accent bg-theme-emerald text-theme-champagne-soft"
+                        : "border-theme-border bg-theme-overlay text-theme-text hover:border-theme-accent"
+                    )}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="space-y-6">
-            <div>
-              <Reveal variant="scramble">
-                <span className="font-sans text-fluid-label uppercase tracking-[0.12em] text-theme-accent">
-                  Interactive Studio
-                </span>
-              </Reveal>
-              <h2 id="configurator-heading" className="font-serif text-fluid-h2 font-normal text-theme-text mt-2">
-                Configure your <em className="italic text-theme-accent">ring</em> live
-              </h2>
-              <p className="text-sm text-theme-soft mt-2">
-                Preview metal alloy, stone geometry, and carat weight in real time.
-              </p>
+            <div className="pb-4 border-b border-theme-border flex items-center justify-between gap-2 text-xs text-theme-soft">
+              <span>Built to exact stone dimensions</span>
+              <span className="font-semibold text-theme-accent-text uppercase tracking-[0.12em]">Ships in 10–14 Days</span>
             </div>
 
             <div>
@@ -267,7 +366,7 @@ export function RingConfiguratorTeaser() {
                     className={cn(
                       "min-h-[44px] rounded-chip border px-4 py-2 font-sans text-xs tabular-nums transition-colors",
                       caratIdx === idx
-                        ? "border-theme-accent bg-theme-elevated text-theme-accent font-semibold"
+                        ? "border-theme-accent bg-theme-elevated text-theme-accent-text font-semibold"
                         : "border-theme-border bg-theme-bg text-theme-soft hover:border-theme-accent"
                     )}
                   >
@@ -292,7 +391,7 @@ export function RingConfiguratorTeaser() {
                   <Button
                     type="button"
                     onClick={handleAdd}
-                    className="min-h-[48px] bg-theme-accent text-theme-accent-fg hover:opacity-90 font-semibold gap-2"
+                    className="btn-luxury-sheen min-h-[48px] bg-theme-accent text-theme-accent-fg hover:opacity-95 font-semibold gap-2 shadow-md"
                   >
                     {added ? (
                       <>

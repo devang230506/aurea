@@ -27,12 +27,12 @@ export function formatPrice(price: number | undefined, currency: CurrencyCode = 
 
 export function badgeClass(badge: string): string {
   if (badge === "Best Value") {
-    return "bg-emerald-950/85 text-emerald-100 border-emerald-700/40 backdrop-blur-sm";
+    return "bg-theme-emerald text-theme-champagne-soft border-theme-accent/40 backdrop-blur-sm";
   }
   if (badge === "Rare Carat Ideal") {
-    return "bg-ink/85 text-gold-light border-gold/40 backdrop-blur-sm";
+    return "bg-theme-emerald-soft text-theme-champagne-soft border-theme-accent/45 backdrop-blur-sm";
   }
-  return "bg-ink/90 text-white border-white/15 backdrop-blur-sm";
+  return "bg-theme-emerald text-theme-emerald-fg border-theme-accent/30 backdrop-blur-sm";
 }
 
 export function calculateRingPrice(

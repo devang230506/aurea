@@ -1,11 +1,12 @@
 "use client";
-import { useMemo } from "react";
+
 import Link from "next/link";
-import { Product360Viewer } from "@/components/product-360/Product360Viewer";
-import { Product360Config } from "@/components/product-360/types";
-import { RING_MODELS } from "@/lib/data";
-import { Button } from "@/components/ui/Button";
+import { useMemo } from "react";
 import { ChevronLeft } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { ProductViewer3D } from "@/components/product-viewer-3d/ProductViewer3D";
+import { resolveProductManifestEntry } from "@/lib/viewer-3d/manifest";
+import { RING_MODELS } from "@/lib/data";
 
 interface Product360DemoClientProps {
   slug: string;
@@ -14,52 +15,49 @@ interface Product360DemoClientProps {
 }
 
 export function Product360DemoClient({ slug, title, subtitle }: Product360DemoClientProps) {
-  const config: Product360Config = useMemo(() => {
-    const frames = RING_MODELS.map((m) => m.image);
-
-    return {
-      src: { type: "sequence", frames },
-      poster: frames[0],
-      height: 520,
-      autoRotate: false,
-      enableZoom: true,
-      enablePan: true,
-      hotspots: [
-        { id: "crown", label: `AUREA ${slug} Crown`, frame: 0, x: 50, y: 38 },
-        { id: "band", label: "Hand-Polished Comfort Band", frame: 4, x: 48, y: 64 },
-      ],
-    };
-  }, [slug]);
+  const entry = useMemo(
+    () => resolveProductManifestEntry(slug, title, RING_MODELS[0].image),
+    [slug, title]
+  );
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-10 space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-theme-border pb-5">
         <div>
-          <Link href="/diamonds" className="inline-flex items-center text-xs text-gold-dark hover:underline mb-2">
+          <Link href="/diamonds" className="inline-flex items-center text-xs text-theme-accent-text hover:underline mb-2">
             <ChevronLeft className="w-3.5 h-3.5 mr-1" /> Back to Diamonds
           </Link>
-          <h1 className="font-serif text-3xl font-medium text-ink">{title}</h1>
-          <p className="text-sm text-ink-soft mt-1">{subtitle}</p>
+          <h1 className="font-serif text-3xl font-medium text-theme-text">{title}</h1>
+          <p className="text-sm text-theme-soft mt-1">{subtitle}</p>
         </div>
         <Link href="/design-lab">
-          <Button>Customize in Design Lab</Button>
+          <Button className="rounded-pill">Customize in Design Lab</Button>
         </Link>
       </div>
 
-      <Product360Viewer config={config} />
+      <ProductViewer3D
+        productName={entry.name || title}
+        productSlug={slug}
+        altText={entry.altText}
+        poster={entry.poster}
+        fallbackFrames={entry.frames}
+        modelUrl={entry.modelUrl}
+        hotspots={entry.hotspots}
+        activation="view"
+      />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-ink-soft bg-card border border-line rounded-2xl p-5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-theme-soft bg-theme-surface border border-theme-border rounded-2xl p-5">
         <div>
-          <span className="font-semibold text-ink block mb-1">Rotate</span>
-          Drag horizontally or use Arrow Left / Arrow Right keys.
+          <span className="font-semibold text-theme-text block mb-1">Adaptive 3D Engine</span>
+          Poster-first LCP load, single WebGL slot enforcement, and automatic idle loop shutoff.
         </div>
         <div>
-          <span className="font-semibold text-ink block mb-1">Optical Zoom</span>
-          Scroll wheel, pinch, or press + / - keys (1.0x to 4.0x).
+          <span className="font-semibold text-theme-text block mb-1">Inspect &amp; Gem Focus</span>
+          Drag to orbit, double-click for diamond refraction zoom, or switch metals live.
         </div>
         <div>
-          <span className="font-semibold text-ink block mb-1">Pan &amp; Reset</span>
-          Right-drag / Shift+drag when zoomed, or press R / 0 to reset.
+          <span className="font-semibold text-theme-text block mb-1">Keyboard &amp; Fallback</span>
+          Use Left/Right arrows, + / − to zoom, R to reset, PNG export, or 360° image fallback.
         </div>
       </div>
     </div>

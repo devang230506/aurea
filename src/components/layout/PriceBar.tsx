@@ -38,7 +38,7 @@ export function PriceBar() {
       : "/checkout";
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-t border-line shadow-xl animate-slide-up">
+    <div className="fixed bottom-0 left-0 right-0 z-50 bg-theme-surface/95 text-theme-text backdrop-blur-sm border-t border-theme-border shadow-xl animate-slide-up">
       <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 text-sm">
