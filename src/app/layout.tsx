@@ -22,9 +22,46 @@ const manrope = Manrope({
   adjustFontFallback: true,
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://aureadiamonds.com";
+
 export const metadata: Metadata = {
-  title: "AUREA — Ethical Diamonds & Emerald Atelier",
-  description: "Natural & Lab-Grown Diamonds. GIA/IGI/GCAL Certified. Design your ring in our 3D Design Lab.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "AUREA — Ethical Diamonds & Emerald Atelier",
+    template: "%s | AUREA Fine Jewellery",
+  },
+  description:
+    "Natural & Lab-Grown Diamonds. GIA, IGI & GCAL Certified. Custom rings crafted to exact millimeter proportions in recycled 18K gold and platinum.",
+  alternates: {
+    canonical: "./",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "AUREA Fine Jewellery",
+    title: "AUREA — Ethical Diamonds & Emerald Atelier",
+    description:
+      "Certified natural and lab-grown diamonds with transparent pricing, 3D ring design, insured global delivery, and lifetime care.",
+    url: SITE_URL,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AUREA — Ethical Diamonds & Emerald Atelier",
+    description: "GIA, IGI & GCAL certified diamonds and custom 3D fine jewellery.",
+  },
+};
+
+const ORGANIZATION_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "AUREA Fine Jewellery",
+  url: SITE_URL,
+  description: "Ethically sourced certified natural and lab-grown diamond jewellery crafted to order.",
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "customer service",
+    email: "concierge@aureadiamonds.com",
+    availableLanguage: ["English", "Hindi"],
+  },
 };
 
 export const viewport: Viewport = {
@@ -62,7 +99,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-screen flex flex-col bg-theme-bg text-theme-text">{children}</body>
+      <body className="min-h-screen flex flex-col bg-theme-bg text-theme-text">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSON_LD) }}
+        />
+        {children}
+      </body>
     </html>
   );
 }

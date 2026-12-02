@@ -88,15 +88,19 @@ export function RangeSlider({
           aria-label="Minimum value"
           onPointerDown={startDrag("low")}
           style={{ left: `${lowPct}%` }}
-          className="absolute -translate-x-1/2 w-4 h-4 rounded-full bg-theme-surface border-2 border-theme-accent shadow-sm hover:scale-110 transition-transform focus:outline-none focus:ring-2 focus:ring-theme-accent"
-        />
+          className="absolute -translate-x-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-accent group cursor-pointer"
+        >
+          <span className="w-4 h-4 rounded-full bg-theme-surface border-2 border-theme-accent shadow-sm group-hover:scale-110 transition-transform" />
+        </button>
         <button
           type="button"
           aria-label="Maximum value"
           onPointerDown={startDrag("high")}
           style={{ left: `${highPct}%` }}
-          className="absolute -translate-x-1/2 w-4 h-4 rounded-full bg-theme-surface border-2 border-theme-accent shadow-sm hover:scale-110 transition-transform focus:outline-none focus:ring-2 focus:ring-theme-accent"
-        />
+          className="absolute -translate-x-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-accent group cursor-pointer"
+        >
+          <span className="w-4 h-4 rounded-full bg-theme-surface border-2 border-theme-accent shadow-sm group-hover:scale-110 transition-transform" />
+        </button>
       </div>
 
       {labels && labels.length > 0 && (

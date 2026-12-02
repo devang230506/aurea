@@ -508,7 +508,7 @@ export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3D
             <button
               type="button"
               onClick={() => setForceFallback((f) => !f)}
-              className="min-h-[40px] px-3 rounded-pill bg-theme-surface/95 border border-theme-border text-[11px] font-semibold text-theme-text hover:border-theme-accent transition-colors"
+              className="min-h-[44px] px-3.5 rounded-pill bg-theme-surface/95 border border-theme-border text-[11px] font-semibold text-theme-text hover:border-theme-accent transition-colors cursor-pointer"
             >
               {forceFallback ? "3D Studio" : "360° Frames"}
             </button>
@@ -519,7 +519,7 @@ export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3D
                 onClick={handleDownloadScreenshot}
                 aria-label="Download PNG screenshot"
                 title="Save PNG snapshot"
-                className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-pill bg-theme-surface/95 border border-theme-border text-theme-text hover:border-theme-accent transition-colors"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-pill bg-theme-surface/95 border border-theme-border text-theme-text hover:border-theme-accent transition-colors cursor-pointer"
               >
                 <Camera className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -530,7 +530,7 @@ export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3D
               onClick={toggleFullscreen}
               aria-label={isFullscreen ? "Exit fullscreen" : "Open fullscreen"}
               title={isFullscreen ? "Exit fullscreen (Esc)" : "Fullscreen"}
-              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-pill bg-theme-surface/95 border border-theme-border text-theme-text hover:border-theme-accent transition-colors"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-pill bg-theme-surface/95 border border-theme-border text-theme-text hover:border-theme-accent transition-colors cursor-pointer"
             >
               {isFullscreen ? (
                 <Minimize2 className="w-4 h-4" aria-hidden="true" />
@@ -542,30 +542,30 @@ export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3D
 
           {/* Floating Zoom & Reset Controls */}
           {showWebGL && (
-            <div className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1 rounded-pill bg-theme-surface/95 border border-theme-border p-1 shadow-sm">
+            <div className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-0.5 rounded-pill bg-theme-surface/95 border border-theme-border p-1 shadow-sm">
               <button
                 type="button"
                 aria-label="Zoom out"
                 onClick={() => setZoomCmd((c) => ({ dir: -1, seq: c.seq + 1 }))}
-                className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-theme-soft hover:text-theme-text"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-theme-soft hover:text-theme-text cursor-pointer"
               >
-                <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
+                <ZoomOut className="w-4 h-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 aria-label="Zoom in"
                 onClick={() => setZoomCmd((c) => ({ dir: 1, seq: c.seq + 1 }))}
-                className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-theme-soft hover:text-theme-text"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-theme-soft hover:text-theme-text cursor-pointer"
               >
-                <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
+                <ZoomIn className="w-4 h-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 aria-label="Reset camera view"
                 onClick={resetView}
-                className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-full text-theme-soft hover:text-theme-text border-l border-theme-border pl-1"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-theme-soft hover:text-theme-text border-l border-theme-border pl-0.5 cursor-pointer"
               >
-                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                <RotateCcw className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           )}

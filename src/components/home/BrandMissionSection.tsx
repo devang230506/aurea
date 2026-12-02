@@ -138,20 +138,24 @@ export function BrandMissionSection() {
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
-                <div className="flex items-center gap-1.5 px-2">
+                <div className="flex items-center px-1">
                   {MISSION_SLIDES.map((s, i) => (
                     <button
                       key={s.id}
                       type="button"
                       onClick={() => setSlideIdx(i)}
                       aria-label={`View mission pillar ${i + 1}: ${s.title}`}
-                      className={cn(
-                        "h-2 rounded-full transition-all",
-                        i === slideIdx
-                          ? "w-7 bg-theme-accent"
-                          : "w-2 bg-theme-emerald-fg/30 hover:bg-theme-emerald-fg/60"
-                      )}
-                    />
+                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full cursor-pointer"
+                    >
+                      <span
+                        className={cn(
+                          "h-2 rounded-full transition-all duration-200",
+                          i === slideIdx
+                            ? "w-7 bg-theme-accent"
+                            : "w-2 bg-theme-emerald-fg/35 hover:bg-theme-emerald-fg/65"
+                        )}
+                      />
+                    </button>
                   ))}
                 </div>
                 <button

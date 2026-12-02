@@ -144,7 +144,7 @@ function StyleCard({
             <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-theme-accent-text">
               {item.category}
             </span>
-            <div className="flex items-center gap-0.5" role="group" aria-label="Metal finishes">
+            <div className="flex items-center -mr-2" role="group" aria-label="Metal finishes">
               {CARD_METALS.map((m) => (
                 <button
                   key={m.id}
@@ -153,7 +153,7 @@ function StyleCard({
                   aria-label={`Select ${m.id}`}
                   aria-pressed={selectedMetal === m.id}
                   onClick={() => setSelectedMetal(m.id)}
-                  className="p-1.5 rounded-full focus-visible:ring-2 focus-visible:ring-theme-accent"
+                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full cursor-pointer focus-visible:ring-2 focus-visible:ring-theme-accent"
                 >
                   <span
                     className={cn(
