@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
   Calendar,
   ChevronDown,
   Heart,
+  HelpCircle,
   Menu,
+  Save,
   Search,
   ShoppingBag,
   User,
@@ -23,12 +25,32 @@ import { AnnouncementBar } from "./AnnouncementBar";
 import { MegaMenu } from "./MegaMenu";
 import { CartDrawer } from "./CartDrawer";
 
+function HeaderFocusBridge({
+  onFocusChange,
+}: {
+  onFocusChange: (focus: boolean, step: number) => void;
+}) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const isV2 = pathname === "/design-lab" && searchParams.get("builder") === "v2";
+  const stepParam = Number(searchParams.get("step") || "1");
+  const safeStep = stepParam === 2 || stepParam === 3 ? stepParam : 1;
+
+  useEffect(() => {
+    onFocusChange(isV2, safeStep);
+  }, [isV2, safeStep, onFocusChange]);
+
+  return null;
+}
+
 export function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const { itemCount, drawerOpen, openDrawer, closeDrawer } = useCart();
 
   const isHome = pathname === "/";
+  const [focusMode, setFocusMode] = useState(false);
+  const [focusStep, setFocusStep] = useState(1);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [expandedMobileId, setExpandedMobileId] = useState<string | null>(
     "engagement-rings"
@@ -128,17 +150,105 @@ export function Header() {
 
   return (
     <>
+      <Suspense fallback={null}>
+        <HeaderFocusBridge
+          onFocusChange={useCallback((focus: boolean, step: number) => {
+            setFocusMode(focus);
+            setFocusStep(step);
+          }, [])}
+        />
+      </Suspense>
+
       <header
         onMouseLeave={handleCloseMegaDelayed}
-      className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-transform duration-300",
-        isHidden && !mobileOpen && !searchOpen && activeMegaId === null
-          ? "-translate-y-full"
-          : "translate-y-0"
-      )}
-    >
-      <AnnouncementBar />
+        className={cn(
+          "fixed top-0 left-0 right-0 z-50 transition-transform duration-300",
+          !focusMode && isHidden && !mobileOpen && !searchOpen && activeMegaId === null
+            ? "-translate-y-full"
+            : "translate-y-0"
+        )}
+      >
+      {!focusMode && <AnnouncementBar />}
 
+      {focusMode ? (
+        <div className="bg-theme-surface/95 backdrop-blur-md border-b border-theme-border text-theme-text shadow-sm">
+          <div className="max-w-container mx-auto px-4 sm:px-6 min-h-[56px] flex items-center justify-between gap-3">
+            <Link
+              href="/"
+              className="flex items-center gap-2 shrink-0 min-h-[44px]"
+              aria-label="AUREA Home — exit focus mode"
+            >
+              <span className="font-serif text-xl sm:text-2xl font-normal tracking-tight">AUREA</span>
+              <span className="hidden md:inline-block text-[10px] tracking-[0.14em] uppercase font-semibold text-theme-accent-text border-l border-theme-border pl-2">
+                Focus Studio
+              </span>
+            </Link>
+
+            <nav aria-label="Builder steps" className="hidden sm:flex items-center gap-1.5 text-xs">
+              {[
+                { id: 1, label: "1 Setting" },
+                { id: 2, label: "2 Diamond" },
+                { id: 3, label: "3 Review" },
+              ].map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  disabled={s.id > focusStep}
+                  onClick={() =>
+                    window.dispatchEvent(new CustomEvent("aurea-builder-v2-goto-step", { detail: s.id }))
+                  }
+                  className={cn(
+                    "min-h-[36px] px-3 rounded-pill font-medium transition-colors cursor-pointer",
+                    focusStep === s.id
+                      ? "bg-theme-emerald text-theme-emerald-fg"
+                      : s.id < focusStep
+                      ? "text-theme-accent-text hover:bg-theme-elevated"
+                      : "text-theme-muted cursor-default"
+                  )}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </nav>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() =>
+                  window.dispatchEvent(new CustomEvent("aurea-builder-v2-action", { detail: "save" }))
+                }
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-pill border border-theme-border text-xs font-medium text-theme-text hover:border-theme-accent cursor-pointer"
+              >
+                <Save className="w-3.5 h-3.5 text-theme-accent-text" aria-hidden="true" />
+                <span className="hidden sm:inline">Save</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  window.dispatchEvent(new CustomEvent("aurea-builder-v2-action", { detail: "help" }))
+                }
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-pill border border-theme-border text-xs font-medium text-theme-text hover:border-theme-accent cursor-pointer"
+              >
+                <HelpCircle className="w-3.5 h-3.5 text-theme-accent-text" aria-hidden="true" />
+                <span className="hidden sm:inline">Not sure?</span>
+              </button>
+              <button
+                type="button"
+                onClick={openDrawer}
+                aria-label={`Open shopping bag, ${itemCount} items`}
+                className="relative min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:text-theme-accent-text transition-colors cursor-pointer"
+              >
+                <ShoppingBag className="w-[18px] h-[18px]" aria-hidden="true" />
+                {itemCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-theme-accent text-theme-accent-fg text-[10px] font-semibold flex items-center justify-center tabular-nums">
+                    {itemCount}
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
       <div
         className={cn(
           "relative transition-colors duration-300 border-b",
@@ -308,6 +418,7 @@ export function Header() {
           onClose={() => setActiveMegaId(null)}
         />
       </div>
+      )}
     </header>
 
       <CartDrawer open={drawerOpen} onClose={closeDrawer} />
