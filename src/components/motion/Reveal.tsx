@@ -168,7 +168,8 @@ export function Reveal({
       ref={ref}
       style={{ transitionDelay: `${delay}ms` }}
       className={cn(
-        "transition-all duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
+        "transition-all duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
+        !immediate && "scroll-reveal-css",
         active ? to : from,
         className
       )}
