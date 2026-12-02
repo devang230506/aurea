@@ -38,6 +38,7 @@ export function ShowroomSection({ sectionNumber = "07" }: { sectionNumber?: stri
                   src={SHOWROOM_CONTENT.image}
                   alt="AUREA Private Gemologist Showroom"
                   fill
+                  loading="lazy"
                   sizes="(max-width: 1024px) 92vw, 560px"
                   className="object-cover"
                 />

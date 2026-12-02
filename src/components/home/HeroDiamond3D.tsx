@@ -236,14 +236,22 @@ export function HeroDiamond3D() {
         className="pointer-events-none absolute -inset-6 rounded-full bg-theme-accent/15 blur-3xl"
       />
       <div
+        role="button"
+        tabIndex={0}
         data-cursor="drag"
         onClick={() => {
           if (!reducedMotion && !isMobile && !isLowPower) {
             spinImpulse.current += Math.PI * 2;
           }
         }}
-        className="group relative aspect-[4/4.4] w-full arch-frame border border-theme-accent/45 bg-theme-emerald-soft overflow-hidden shadow-emerald-lg cursor-pointer"
-        aria-label="Interactive 3D brilliant-cut diamond. Click to spin."
+        onKeyDown={(e) => {
+          if ((e.key === "Enter" || e.key === " ") && !reducedMotion && !isMobile && !isLowPower) {
+            e.preventDefault();
+            spinImpulse.current += Math.PI * 2;
+          }
+        }}
+        className="group relative aspect-[4/4.4] w-full arch-frame border border-theme-accent/45 bg-theme-emerald-soft overflow-hidden shadow-emerald-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-accent"
+        aria-label="Interactive 3D brilliant-cut diamond. Click or press Enter to spin."
       >
         <span aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 z-10 h-4 w-4 border-b border-l border-theme-accent/65" />
         <span aria-hidden="true" className="pointer-events-none absolute bottom-3 right-3 z-10 h-4 w-4 border-b border-r border-theme-accent/65" />

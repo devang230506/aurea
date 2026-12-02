@@ -87,6 +87,7 @@ export function GiftingSection({ sectionNumber = "05" }: { sectionNumber?: strin
                       src={gift.image}
                       alt={gift.alt}
                       fill
+                      loading="lazy"
                       sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 25vw"
                       className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     />

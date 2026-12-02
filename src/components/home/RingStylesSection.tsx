@@ -62,6 +62,7 @@ export function RingStylesSection({ sectionNumber = "04" }: { sectionNumber?: st
                       src={style.image}
                       alt={`${style.title} engagement ring`}
                       fill
+                      loading="lazy"
                       sizes="(max-width: 768px) 92vw, 55vw"
                       className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     />
@@ -101,6 +102,7 @@ export function RingStylesSection({ sectionNumber = "04" }: { sectionNumber?: st
                       src={style.image}
                       alt={`${style.title} engagement ring`}
                       fill
+                      loading="lazy"
                       sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 25vw"
                       className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     />

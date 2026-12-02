@@ -215,7 +215,7 @@ export function ShapeDiscovery({ sectionNumber = "02" }: { sectionNumber?: strin
             if (e.key === "ArrowLeft") scrollTrack(-1);
             if (e.key === "ArrowRight") scrollTrack(1);
           }}
-          className="shape-scroll-mask flex items-stretch gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory py-2 px-1 sm:px-3"
+          className="sm:shape-scroll-mask flex items-stretch gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-px-3 py-2 px-1 sm:px-3"
         >
           {LOOSE_STONE_SHAPES.map((shape) => (
             <div key={shape.id} role="listitem" className="shrink-0">

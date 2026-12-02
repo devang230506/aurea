@@ -203,8 +203,8 @@ export const SHOWROOM_CONTENT = {
   description:
     "Meet one-on-one with a GIA-trained gemologist to compare loose stones under studio magnification and try on signature settings.",
   image: PROMO_IMAGES.showroom,
-  primaryCta: { label: "Book Appointment", href: "/design-lab" },
-  secondaryCta: { label: "Virtual Consultation", href: "/diamonds" },
+  primaryCta: { label: "Book Appointment", href: "/contact?subject=Showroom+Appointment" },
+  secondaryCta: { label: "Virtual Consultation", href: "/contact?subject=Virtual+Consultation" },
 };
 
 export const TRUST_PILLARS = [

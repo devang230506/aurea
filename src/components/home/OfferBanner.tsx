@@ -40,7 +40,7 @@ export function OfferBanner() {
                   type="button"
                   onClick={handleCopyCode}
                   aria-label={`Copy promo code ${SEASONAL_OFFER_BANNER.code}`}
-                  className="inline-flex items-center gap-1.5 rounded-pill border border-theme-accent/50 bg-theme-emerald-soft px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-theme-champagne-soft hover:bg-theme-accent hover:text-theme-accent-fg transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-pill border border-theme-accent/50 bg-theme-emerald-soft px-4 min-h-[44px] py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-theme-champagne-soft hover:bg-theme-accent hover:text-theme-accent-fg transition-colors cursor-pointer"
                 >
                   {copied ? (
                     <>
