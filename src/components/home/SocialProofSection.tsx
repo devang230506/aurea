@@ -1,139 +1,100 @@
 "use client";
 
-import Image from "next/image";
-import { Star } from "lucide-react";
-import { SOCIAL_PROOF_ITEMS } from "@/lib/home-data";
-import { INSTAGRAM_GALLERY, SOCIAL_REVIEWS } from "@/lib/emerald-content";
+import { useMemo, useRef } from "react";
+import { ArrowLeft, ArrowRight, Star } from "lucide-react";
+import { getVisibleSocialProof } from "@/lib/social-proof";
 import { Reveal } from "@/components/motion/Reveal";
 import { TiltCard } from "@/components/motion/TiltCard";
 import { EditorialSectionHeader } from "@/components/ui/SignatureElements";
-import { cn } from "@/lib/utils";
 
 export function SocialProofSection({ sectionNumber = "10" }: { sectionNumber?: string }) {
-  const pressItems = [...SOCIAL_PROOF_ITEMS, ...SOCIAL_PROOF_ITEMS];
+  const pressRail = useRef<HTMLDivElement>(null);
+  const entries = getVisibleSocialProof(process.env.NODE_ENV === "production");
+  const reviews = entries.filter((entry) => entry.type === "review");
+  const press = entries.filter((entry) => entry.type === "press" && entry.sourceUrl);
+  const verifiedReviews = reviews.filter((entry) => entry.verified && entry.sourceUrl);
+  const aggregate = useMemo(() => verifiedReviews.length
+    ? { ratingValue: verifiedReviews.reduce((sum, review) => sum + review.rating, 0) / verifiedReviews.length, reviewCount: verifiedReviews.length }
+    : null, [verifiedReviews]);
+  const scrollPress = (direction: -1 | 1) => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    pressRail.current?.scrollBy({ left: direction * 320, behavior: reducedMotion ? "auto" : "smooth" });
+  };
+
+  const reviewJsonLd = verifiedReviews.length ? {
+    "@context": "https://schema.org",
+    "@graph": [
+      ...verifiedReviews.map((review) => ({
+        "@type": "Review",
+        reviewBody: review.quote,
+        author: { "@type": "Person", name: review.author },
+        reviewRating: { "@type": "Rating", ratingValue: review.rating, bestRating: 5 },
+        ...(review.date ? { datePublished: review.date } : {}),
+        url: review.sourceUrl,
+      })),
+      ...(aggregate ? [{ "@type": "AggregateRating", ...aggregate, bestRating: 5 }] : []),
+    ],
+  } : null;
 
   return (
-    <section
-      id="social-proof"
-      aria-labelledby="social-proof-heading"
-      className="py-12 sm:py-16 bg-theme-bg facet-pattern-light text-theme-text overflow-hidden"
-    >
-      <div className="max-w-container mx-auto px-4 sm:px-6 mb-4">
+    <section id="social-proof" aria-labelledby="social-proof-heading" className="py-12 sm:py-16 bg-theme-bg facet-pattern-light text-theme-text">
+      {reviewJsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(reviewJsonLd) }} />}
+      <div className="max-w-container mx-auto px-4 sm:px-6 mb-8">
         <Reveal variant="slide-right">
           <EditorialSectionHeader
             number={sectionNumber}
-            eyebrow="Featured Press & Verified Stories"
+            eyebrow="Client & Press Stories"
+            className="social-proof-intro"
             headingId="social-proof-heading"
-            title={
-              <>
-                Trusted by <em className="italic text-theme-accent-text">collectors</em> nationwide
-              </>
-            }
-            subtitle="Read independent collector reviews and explore custom commissions created in our Design Lab."
+            title={<>Stories from the <em className="italic text-theme-accent-text">atelier</em></>}
+            subtitle="Feedback and press coverage appear here after their sources are confirmed."
           />
         </Reveal>
       </div>
 
-      <div className="relative flex overflow-hidden py-4 mb-12">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 z-10 bg-gradient-to-r from-theme-bg to-transparent"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 z-10 bg-gradient-to-l from-theme-bg to-transparent"
-        />
-        <div className="flex min-w-max animate-marquee items-center gap-6 px-6 will-change-transform hover:[animation-play-state:paused]">
-          {pressItems.map((item, idx) => (
-            <div
-              key={`${item.source}-${idx}`}
-              className="flex items-center gap-4 rounded-pill border border-theme-border bg-theme-surface px-6 py-3 shrink-0 shadow-emerald"
-            >
-              <span className="font-serif text-base font-semibold text-theme-text whitespace-nowrap">
-                {item.source}
-              </span>
-              <span className="h-4 w-px bg-theme-accent/50" aria-hidden="true" />
-              <p className="text-xs text-theme-soft whitespace-nowrap">&ldquo;{item.quote}&rdquo;</p>
+      {press.length > 0 && (
+        <div className="max-w-container mx-auto px-4 sm:px-6 mb-10">
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="text-base font-semibold text-theme-text">Press coverage</h3>
+            <div className="flex gap-2">
+              <button type="button" aria-label="Scroll press coverage left" onClick={() => scrollPress(-1)} className="min-h-11 min-w-11 rounded-full border border-theme-border text-theme-text hover:border-theme-accent focus-visible:outline"><ArrowLeft aria-hidden="true" className="mx-auto h-4 w-4" /></button>
+              <button type="button" aria-label="Scroll press coverage right" onClick={() => scrollPress(1)} className="min-h-11 min-w-11 rounded-full border border-theme-border text-theme-text hover:border-theme-accent focus-visible:outline"><ArrowRight aria-hidden="true" className="mx-auto h-4 w-4" /></button>
             </div>
-          ))}
+          </div>
+          <div ref={pressRail} tabIndex={0} aria-label="Press coverage" className="press-snap-rail">
+            {press.map((entry) => (
+              <a key={entry.id} href={entry.sourceUrl!} target="_blank" rel="noreferrer" className="press-snap-card">
+                <span className="font-serif text-lg text-theme-text">{entry.author}</span>
+                <span className="text-theme-text-soft">&ldquo;{entry.quote}&rdquo;</span>
+              </a>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
-      <div className="max-w-container mx-auto px-4 sm:px-6 space-y-12">
-        {/* Verified Client Reviews */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {SOCIAL_REVIEWS.map((review, idx) => (
-            <Reveal key={review.author} variant="scale-fade" delay={idx * 50}>
+      {reviews.length > 0 && (
+        <div className="max-w-container mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+          {reviews.map((review, idx) => (
+            <Reveal key={review.id} variant="scale-fade" delay={idx * 50}>
               <TiltCard maxTilt={3.5} className="rounded-card h-full">
-                <div className="card-luxury h-full rounded-card border border-theme-border bg-theme-surface p-6 sm:p-7 flex flex-col justify-between gap-4 hover:border-theme-accent shadow-emerald">
+                <article className="card-luxury h-full rounded-card border border-theme-border bg-theme-surface p-6 sm:p-7 flex flex-col justify-between gap-4 shadow-emerald">
                   <div className="space-y-3">
-                    <div className="flex items-center gap-1" aria-label={`${review.rating} out of 5 stars`}>
-                      {Array.from({ length: review.rating }).map((_, sIdx) => (
-                        <Star
-                          key={sIdx}
-                          className="w-4 h-4 fill-theme-accent text-theme-accent"
-                          aria-hidden="true"
-                        />
-                      ))}
-                    </div>
-                    <p className="text-sm text-theme-text leading-relaxed text-pretty">
-                      &ldquo;{review.text}&rdquo;
-                    </p>
+                    {!review.verified && <span className="inline-flex rounded-pill border border-theme-accent/50 px-2.5 py-1 text-[13px] font-semibold uppercase tracking-[0.12em] text-theme-accent-text">Sample</span>}
+                    <span role="img" aria-label={`${review.rating} out of 5`} className="flex items-center gap-1">
+                      {Array.from({ length: review.rating }).map((_, starIndex) => <Star key={starIndex} className="h-4 w-4 fill-theme-accent text-theme-accent" aria-hidden="true" />)}
+                    </span>
+                    <p className="text-[clamp(1.25rem,1.5vw,1.375rem)] leading-[1.5] text-theme-text">&ldquo;{review.quote}&rdquo;</p>
                   </div>
-                  <div className="pt-3 border-t border-theme-border text-xs text-theme-muted flex items-center justify-between">
-                    <span className="font-semibold text-theme-text">{review.author}</span>
-                    <span className="text-theme-accent-text">{review.location} · Verified Client</span>
+                  <div className="pt-3 border-t border-theme-border flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-base font-semibold text-theme-text">{review.author}</span>
+                    <span className="text-[15px] text-theme-accent-text">{review.location}{review.verified ? " · Verified Client" : " · Sample"}</span>
                   </div>
-                </div>
+                </article>
               </TiltCard>
             </Reveal>
           ))}
         </div>
-
-        {/* 4-Tile Signature Community Gallery (alternating arch + chamfered frames) */}
-        <div>
-          <div className="flex items-center justify-between mb-5">
-            <span className="font-sans text-fluid-label font-semibold uppercase tracking-[0.14em] text-theme-accent-text">
-              Worn by Our Community · @MaisonAurea
-            </span>
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noreferrer"
-              className="min-h-[44px] inline-flex items-center text-xs font-semibold uppercase tracking-[0.1em] text-theme-text hover:text-theme-accent-text transition-colors"
-            >
-              Follow @MaisonAurea
-            </a>
-          </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            {INSTAGRAM_GALLERY.map((photo, idx) => {
-              const isArched = idx % 2 === 1;
-              return (
-                <TiltCard key={photo.alt} maxTilt={4} className={isArched ? "arch-frame" : "rounded-card"}>
-                  <div
-                    className={cn(
-                      "card-luxury group relative aspect-square overflow-hidden border border-theme-border bg-theme-elevated hover:border-theme-accent shadow-emerald",
-                      isArched ? "arch-frame" : "rounded-card"
-                    )}
-                  >
-                    <Image
-                      src={photo.image}
-                      alt={photo.alt}
-                      fill
-                      sizes="(max-width: 1024px) 46vw, 25vw"
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-theme-emerald/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                    />
-                  </div>
-                </TiltCard>
-              );
-            })}
-          </div>
-        </div>
-      </div>
+      )}
     </section>
   );
 }

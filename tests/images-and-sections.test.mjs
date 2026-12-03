@@ -13,6 +13,7 @@ let imagesMod;
 let sectionsMod;
 let homeDataMod;
 let dataMod;
+let socialProofMod;
 
 before(() => {
   const root = process.cwd();
@@ -52,6 +53,7 @@ before(() => {
   sectionsMod = require(path.join(libOut, "homepage-sections.js"));
   homeDataMod = require(path.join(libOut, "home-data.js"));
   dataMod = require(path.join(libOut, "data.js"));
+  socialProofMod = require(path.join(libOut, "social-proof.js"));
 });
 
 test("all 10 canonical shapes exist on disk as local WebP files with alt text", () => {
@@ -160,4 +162,13 @@ test("resolveHomepageSections guarantees continuous numbers and hides failing se
   assert.equal(fallbackSec[0].id, "curated-silhouettes");
   assert.equal(fallbackSec[0].usedFallback, true);
   assert.equal(fallbackSec[0].sectionNumber, "01");
+});
+
+test("social proof exposes samples only in development and requires source URLs in production", () => {
+  const production = socialProofMod.getVisibleSocialProof(true);
+  const development = socialProofMod.getVisibleSocialProof(false);
+  assert.equal(production.length, 0);
+  assert.equal(development.filter((entry) => entry.type === "review").length, 3);
+  assert.equal(development.filter((entry) => entry.type === "press").length, 0);
+  assert.ok(development.filter((entry) => entry.type === "review").every((entry) => !entry.verified));
 });

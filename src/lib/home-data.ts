@@ -20,15 +20,6 @@ export const HERO_QUICK_CHIPS = [
   { label: "Silver jewelry", href: "/diamonds" },
 ] as const;
 
-export const SOCIAL_PROOF_ITEMS = [
-  { source: "Forbes", quote: "Transparent AI diamond scoring that saves buyers thousands." },
-  { source: "The New York Times", quote: "A rigorous, data-first approach to buying certified stones." },
-  { source: "Vogue", quote: "Bespoke settings crafted with architectural precision." },
-  { source: "Wall Street Journal", quote: "Brings institutional price clarity to fine jewelry." },
-  { source: "GQ", quote: "The smartest starting point for an engagement ring." },
-  { source: "TechCrunch", quote: "Live gemological grading meets effortless 3D customization." },
-] as const;
-
 export const DIAMOND_SHAPES_GRID = [
   { id: "Round", label: "Round" },
   { id: "Oval", label: "Oval" },

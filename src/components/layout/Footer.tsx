@@ -6,6 +6,7 @@ import { ChevronDown, Sparkles } from "lucide-react";
 import { cn, type CurrencyCode } from "@/lib/utils";
 import { Reveal } from "@/components/motion/Reveal";
 import { GoldHairline } from "@/components/ui/SignatureElements";
+import { BRAND_CONFIG } from "@/lib/brand";
 
 const PAYMENT_METHODS = ["VISA", "Mastercard", "AMEX", "Apple Pay", "Bank Wire"];
 const CURRENCIES: { code: CurrencyCode; label: string }[] = [
@@ -41,7 +42,7 @@ const FOOTER_COLUMNS = [
   },
   {
     id: "company",
-    title: "Maison AUREA",
+    title: BRAND_CONFIG.name,
     links: [
       { label: "Contact Gemologist Concierge", href: "/contact" },
       { label: "Our Sustainability Mission", href: "/#brand-mission" },
@@ -242,13 +243,13 @@ export function Footer() {
         {/* Big Brand Wordmark Reveal on Scroll */}
         <Reveal variant="line-mask" className="py-10 text-center">
           <p aria-hidden="true" className="font-serif text-[clamp(3.25rem,13vw,10.5rem)] leading-none tracking-[0.16em] text-theme-champagne-soft/15 select-none">
-            AUREA
+            {BRAND_CONFIG.name}
           </p>
         </Reveal>
 
         <div className="pt-6 border-t border-theme-accent/20 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 text-xs text-theme-emerald-fg/80">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-            <span>&copy; 2026 AUREA Fine Jewellery · BIS Hallmarked &amp; GIA/IGI Certified · Insured Global Transit</span>
+            <span>&copy; 2026 {BRAND_CONFIG.name} Fine Jewellery · BIS Hallmarked &amp; GIA/IGI Certified · Insured Global Transit</span>
             <Link href="/privacy" className="min-h-[44px] inline-flex items-center px-1 hover:text-theme-accent transition-colors">
               Privacy Policy
             </Link>

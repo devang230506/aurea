@@ -3,11 +3,11 @@ import {
   ENGAGEMENT_RING_STYLES,
   GIFTING_CATEGORIES,
   MISSION_SLIDES,
-  SOCIAL_REVIEWS,
   TRUST_PILLARS,
 } from "./emerald-content";
 import { POPULAR_STYLES } from "./home-data";
 import { DIAMOND_SHAPES } from "./shapes";
+import { SOCIAL_PROOF } from "./social-proof";
 
 export type HomepageSectionId =
   | "curated-silhouettes"
@@ -227,13 +227,13 @@ export const HOMEPAGE_SECTION_REGISTRY: readonly HomepageSectionConfig[] = [
   {
     id: "social-proof",
     domId: "social-proof",
-    eyebrow: "Featured Press & Verified Stories",
-    title: "Trusted by collectors nationwide",
-    dataSource: "SOCIAL_REVIEWS",
+    eyebrow: "Client & Press Stories",
+    title: "Stories from the atelier",
+    dataSource: "SOCIAL_PROOF",
     minItems: 1,
     fallbackBehavior: "hide",
     linkTarget: "/diamonds",
-    getPrimaryCount: () => SOCIAL_REVIEWS.length,
+    getPrimaryCount: () => SOCIAL_PROOF.filter((entry) => entry.type === "review").length,
     getFallbackCount: () => 0,
   },
 ];
