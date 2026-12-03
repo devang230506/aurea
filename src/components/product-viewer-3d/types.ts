@@ -34,10 +34,19 @@ export interface ProductViewerManifestEntry {
 
 export interface ProductViewer3DHandle {
   captureScreenshot: () => string | null;
+  getSnapshot: (options: ProductViewerSnapshotOptions) => Promise<Blob | null>;
   setMode: (mode: ViewerMode) => void;
   setView: (view: CameraViewPreset) => void;
   resetView: () => void;
 }
+
+export interface ProductViewerSnapshotOptions {
+  view: "top" | "angle";
+  size: number;
+  transparent: true;
+}
+
+export type ProductViewerSnapshot = (options: ProductViewerSnapshotOptions) => Promise<Blob | null>;
 
 export interface ProductViewer3DProps {
   productName: string;

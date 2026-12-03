@@ -12,6 +12,8 @@ const OUT_DIR = "/tmp/viewer3d-test";
 let qt;
 let reg;
 let cacheMod;
+let caratTable;
+let featureFlags;
 
 before(() => {
   const root = process.cwd();
@@ -37,6 +39,10 @@ before(() => {
         path.join(root, "src/lib/viewer-3d/quality-tier.ts"),
         path.join(root, "src/lib/viewer-3d/context-registry.ts"),
         path.join(root, "src/lib/viewer-3d/asset-cache.ts"),
+        path.join(root, "src/lib/viewer-3d/carat-mm-table.ts"),
+        path.join(root, "src/lib/viewer-3d/feature-flag-resolver.ts"),
+        path.join(root, "src/lib/design-lab/catalog.ts"),
+        path.join(root, "src/lib/design-lab/sizing.ts"),
       ],
     }),
     "utf8"
@@ -46,6 +52,8 @@ before(() => {
   qt = require(path.join(OUT_DIR, "out/lib/viewer-3d/quality-tier.js"));
   reg = require(path.join(OUT_DIR, "out/lib/viewer-3d/context-registry.js"));
   cacheMod = require(path.join(OUT_DIR, "out/lib/viewer-3d/asset-cache.js"));
+  caratTable = require(path.join(OUT_DIR, "out/lib/viewer-3d/carat-mm-table.js"));
+  featureFlags = require(path.join(OUT_DIR, "out/lib/viewer-3d/feature-flag-resolver.js"));
 });
 
 test("detectQualityTier selects correct tier from WebGL, CPU, RAM, pointer, and FPS signals", () => {
@@ -152,4 +160,30 @@ test("asset-cache enforces LRU cap of 6 and calls .dispose() on evicted geometry
   cacheMod.clearViewerAssetCache();
   assert.equal(cacheMod.getViewerCacheSize(), 0);
   assert.deepEqual(models[0].getDisposed(), { geoDisposed: 1, matDisposed: 1 });
+});
+
+test("viewer V2 flag is opt-in by query or public environment flag", () => {
+  assert.equal(featureFlags.resolveViewerFeatureFlag("viewer", "", false), false);
+  assert.equal(featureFlags.resolveViewerFeatureFlag("viewer", "?viewer=v2", false), true);
+  assert.equal(featureFlags.resolveViewerFeatureFlag("viewer", "?viewer=legacy", false), false);
+  assert.equal(featureFlags.resolveViewerFeatureFlag("tryon", "?tryon=1", false), true);
+  assert.equal(featureFlags.resolveViewerFeatureFlag("tryon", "", true), true);
+});
+
+test("approximate carat-to-mm table has dimension rows for every supported gem shape", () => {
+  for (const [shape, rows] of Object.entries(caratTable.VIEWER_CARAT_TO_MM_TABLE)) {
+    assert.equal(rows.length, 7, `${shape} should have seven approximate carat stops`);
+    assert.ok(rows.every((row) => row.lengthMm > 0 && row.widthMm > 0 && row.depthMm > 0));
+  }
+  assert.equal(caratTable.getViewerGemDimensionsMm("Round", 1).widthMm, 6.5);
+  assert.ok(caratTable.getViewerGemDimensionsMm("Pear", 2).lengthMm > caratTable.getViewerGemDimensionsMm("Pear", 2).widthMm);
+});
+
+test("V2 head and band material sources follow their independent selected metals", () => {
+  const source = fs.readFileSync(path.join(process.cwd(), "src/components/design-lab/ModularParts3D.tsx"), "utf8");
+  assert.match(source, /resolveMetalHex\(config\.head\.metal, config\.head\.metalColor\)/);
+  assert.match(source, /resolveMetalHex\(config\.band\.metal, config\.band\.metalColor\)/);
+  assert.match(source, /metalness: viewerV2 \? 1 : 0\.9/);
+  assert.match(source, /roughness: viewerV2 \? 0\.12 : 0\.19/);
+  assert.match(source, /comfortFitGeometry\?\.dispose\(\)/);
 });

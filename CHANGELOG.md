@@ -101,3 +101,13 @@
 
 ### 14. Phase 5 Hydration Alignment, Verification & Asset Attribution (`fix(verify): align inline Reveal span hydration, eagerly decode shape carousel tiles, commit snapshots, and update IMAGE_CREDITS.md & CHANGELOG.md`)
 - Rendered inline `<span>` in [`Reveal.tsx`](file:///Users/user/Desktop/code/aurea/src/components/motion/Reveal.tsx) for `word-blur`/`char-stagger` (fixing React `#418`/`#422` `<p><div>` hydration warning), enabled eager decoding for horizontal [`ShapeDiscovery.tsx`](file:///Users/user/Desktop/code/aurea/src/components/home/ShapeDiscovery.tsx) tiles, committed `375/768/1440px` Playwright homepage snapshots, and finalized [`IMAGE_CREDITS.md`](file:///Users/user/Desktop/code/aurea/IMAGE_CREDITS.md).
+
+## Ring Viewer Experiments
+
+### Step A — V2 ring viewer (`feat(viewer): add opt-in physically based ring viewer and snapshots`)
+- Added `?viewer=v2` / `NEXT_PUBLIC_RING_VIEWER_V2=true` gating. The default viewer continues through the existing renderer/material path. The initial flag is captured in the ring builder before its existing URL synchronization runs.
+- Added an approximate typed carat/mm table for all supported shapes, a D-profile comfort-fit band generated from mm dimensions, cut-specific faceting, short configuration tweens, selected-metal PBR treatment for the head and separately selected band, ACES/sRGB output, and a token-based contrast stage.
+- Added a transparent, fixed-view snapshot API backed by a bounded offscreen RGBA render target and state restoration.
+- Added fixed-camera visual baselines for 9 head styles × 5 metal grades plus Emerald, Oval, Pear, and Cushion centers. No authored GLBs or licensed HDRI were available; procedural models and a generated softbox environment remain the fallback pending commissioning.
+- Verification: production build, type check, lint (only existing design-lab `<img>` warnings), unit tests (23/23), and visual baseline generation (50/50 cases).
+- Known limit: the current band width selector permits 2–5 mm; this step preserves those existing options and their rules, even though the target dimensions call for 1.8–2.5 mm. Photoreal quality, mobile FPS, transfer size, and 20-change memory profiling still require device/asset validation.

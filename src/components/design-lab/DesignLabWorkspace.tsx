@@ -86,6 +86,10 @@ const WISHLIST_STORAGE_KEY = "aurea_design_lab_wishlist_v1";
 export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond | null }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [viewerFeatureFlagOverrides] = useState(() => ({
+    viewerV2: searchParams.get("viewer") === "v2" ? true : undefined,
+    tryOn: searchParams.get("tryon") === "1" ? true : undefined,
+  }));
   const { add, openDrawer } = useCart();
   const canvasRef = useRef<DesignLabCanvasHandle>(null);
 
@@ -340,6 +344,7 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
               activeStep={activeStep}
               screenReaderSummary={screenReaderSummary}
               onConfigChange={setConfig}
+              featureFlagOverrides={viewerFeatureFlagOverrides}
             />
           </ErrorBoundary>
         </div>

@@ -87,6 +87,10 @@ interface DesignLabV2WorkspaceProps {
 export function DesignLabV2Workspace({ initialDiamond }: DesignLabV2WorkspaceProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [viewerFeatureFlagOverrides] = useState(() => ({
+    viewerV2: searchParams.get("viewer") === "v2" ? true : undefined,
+    tryOn: searchParams.get("tryon") === "1" ? true : undefined,
+  }));
   const { add, openDrawer } = useCart();
   const canvasRef = useRef<DesignLabCanvasHandle>(null);
 
@@ -514,6 +518,7 @@ export function DesignLabV2Workspace({ initialDiamond }: DesignLabV2WorkspacePro
                 dims={dims}
                 activeStep={state.step}
                 screenReaderSummary={screenReaderSummary}
+                featureFlagOverrides={viewerFeatureFlagOverrides}
                 hideMaterialControls={true}
                 showHotspots={false}
                 stageClassName={

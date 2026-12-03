@@ -17,7 +17,61 @@ import { GemDimensionsMm, usRingSizeToDiameterMm } from "@/lib/design-lab/sizing
 // Scene unit: 1 unit = 10 mm
 const MM_TO_UNIT = 0.1;
 
-function useSwapOvershoot(triggerKey: string, reducedMotion: boolean) {
+function buildComfortFitGeometry(majorRadius: number, widthMm: number): THREE.BufferGeometry {
+  const radial = Math.max(0.045, widthMm * MM_TO_UNIT * 0.34);
+  const halfWidth = widthMm * MM_TO_UNIT / 2;
+  const profile: Array<[number, number]> = [[-radial, -halfWidth], [-radial, halfWidth]];
+  for (let i = 0; i <= 14; i += 1) {
+    const angle = Math.PI / 2 - (i / 14) * Math.PI;
+    profile.push([radial + radial * Math.cos(angle), halfWidth * Math.sin(angle)]);
+  }
+  const around = 128;
+  const positions: number[] = [];
+  const indices: number[] = [];
+  for (let i = 0; i <= around; i += 1) {
+    const angle = (i / around) * Math.PI * 2;
+    const shoulderTaper = 1 - 0.24 * Math.exp(-Math.pow((angle - Math.PI / 2) / 0.38, 2));
+    for (const [offset, z] of profile) {
+      const radius = majorRadius + offset * shoulderTaper;
+      positions.push(Math.cos(angle) * radius, Math.sin(angle) * radius, z * shoulderTaper);
+    }
+  }
+  for (let i = 0; i < around; i += 1) {
+    for (let j = 0; j < profile.length; j += 1) {
+      const next = (j + 1) % profile.length;
+      const a = i * profile.length + j;
+      const b = i * profile.length + next;
+      const c = (i + 1) * profile.length + j;
+      const d = (i + 1) * profile.length + next;
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function getMetalMaterialProps(color: string, viewerV2: boolean) {
+  const hsl = new THREE.Color(color).getHSL({ h: 0, s: 0, l: 0 });
+  const metalColor = viewerV2 && hsl.s < 0.08 && hsl.l > 0.72 ? "#bcc2c9" : color;
+  return {
+    color: metalColor,
+    metalness: viewerV2 ? 1 : 0.9,
+    roughness: viewerV2 ? 0.12 : 0.19,
+    envMapIntensity: viewerV2 ? 2.1 : 1.65,
+  };
+}
+
+function SelectedMetalMaterial({ color, viewerV2 }: { color: string; viewerV2: boolean }) {
+  if (viewerV2) {
+    return <meshPhysicalMaterial {...getMetalMaterialProps(color, true)} clearcoat={0.35} clearcoatRoughness={0.18} />;
+  }
+  return <meshStandardMaterial color={color} metalness={0.9} roughness={0.19} envMapIntensity={1.65} />;
+}
+
+function useSwapOvershoot(triggerKey: string, reducedMotion: boolean, duration = 0.45) {
   const ref = useRef<THREE.Group>(null);
   const animRef = useRef({ elapsed: 1 });
 
@@ -31,7 +85,7 @@ function useSwapOvershoot(triggerKey: string, reducedMotion: boolean) {
       ref.current.scale.setScalar(1);
       return;
     }
-    animRef.current.elapsed = Math.min(1, animRef.current.elapsed + delta / 0.45);
+    animRef.current.elapsed = Math.min(1, animRef.current.elapsed + delta / duration);
     const t = animRef.current.elapsed;
     // Slight overshoot cubic-bezier feel (1 + 0.08 * sin(t * pi))
     const s = t < 1 ? 0.88 + 0.12 * t + Math.sin(t * Math.PI) * 0.06 : 1;
@@ -41,7 +95,7 @@ function useSwapOvershoot(triggerKey: string, reducedMotion: boolean) {
   return ref;
 }
 
-function getDiamondMaterialProps(colorId: DiamondColor, lowPower: boolean) {
+function getDiamondMaterialProps(colorId: DiamondColor, lowPower: boolean, viewerV2 = false) {
   const entry = DIAMOND_COLORS.find((c) => c.id === colorId) ?? DIAMOND_COLORS[0];
   const isWhite = colorId === "White";
   const isBlack = colorId === "Black";
@@ -63,11 +117,17 @@ function getDiamondMaterialProps(colorId: DiamondColor, lowPower: boolean) {
     attenuationColor: new THREE.Color(entry.attenuation),
     attenuationDistance: isWhite ? 10 : 0.45,
     roughness: 0.03,
-    metalness: 0.18,
+    metalness: viewerV2 ? 0 : 0.18,
     ior: 2.417,
     reflectivity: 1,
     clearcoat: 1,
     clearcoatRoughness: 0.02,
+    ...(viewerV2 ? {
+      transmission: lowPower ? 0.18 : 0.58,
+      thickness: lowPower ? 0.6 : 1.4,
+      dispersion: lowPower ? 0 : 2.8,
+      envMapIntensity: lowPower ? 2.4 : 3.1,
+    } : {}),
     iridescence: lowPower ? 0.4 : 1.0,
     iridescenceIOR: 2.4,
     iridescenceThicknessMinimum: 180,
@@ -86,7 +146,7 @@ export interface GemRefractionConfig {
  * Builds a single watertight faceted diamond BufferGeometry with 0 material groups
  * so three-mesh-bvh (MeshRefractionMaterial) always builds a single-root BVH.
  */
-function buildClosedFacetedDiamondGeometry(segments: number): THREE.BufferGeometry {
+function buildClosedFacetedDiamondGeometry(segments: number, shape?: GemShape): THREE.BufferGeometry {
   const positions: number[] = [];
   const indices: number[] = [];
 
@@ -122,6 +182,45 @@ function buildClosedFacetedDiamondGeometry(segments: number): THREE.BufferGeomet
   // 4*segments + 1: bottom culet tip
   const culetIdx = 4 * segments + 1;
   positions.push(0, -0.84, 0);
+
+  const outline = (angle: number, radius: number) => {
+    const c = Math.cos(angle);
+    const s = Math.sin(angle);
+    if (shape === "Princess" || shape === "Asscher" || shape === "Emerald" || shape === "Radiant") {
+      const exponent = shape === "Emerald" ? 4 : shape === "Asscher" ? 3.5 : 3;
+      return [Math.sign(c) * Math.pow(Math.abs(c), 2 / exponent) * radius, Math.sign(s) * Math.pow(Math.abs(s), 2 / exponent) * radius] as const;
+    }
+    if (shape === "Pear") {
+      const taper = 0.78 + 0.22 * Math.max(0, -s);
+      return [c * radius * taper, s * radius] as const;
+    }
+    if (shape === "Marquise") {
+      const width = 0.54 + 0.46 * Math.abs(c);
+      return [c * radius * width, s * radius] as const;
+    }
+    if (shape === "Heart") {
+      const heartWidth = 0.78 + 0.22 * (1 + s) / 2;
+      return [c * radius * heartWidth, s * radius] as const;
+    }
+    return [c * radius, s * radius] as const;
+  };
+  const setOutlineLoop = (start: number, ringRadius: number, y: number, phase: number) => {
+    for (let i = 0; i < segments; i += 1) {
+      const angle = (i / segments) * Math.PI * 2 + phase;
+      const [x, z] = outline(angle, ringRadius);
+      positions.push(x, y, z);
+    }
+    return start + segments;
+  };
+  // Replace the default round silhouette with a cut-specific girdle/crown/pavilion outline.
+  if (shape && shape !== "Heart") {
+    positions.length = 3;
+    setOutlineLoop(1, 0.56, 0.44, angleOffset);
+    setOutlineLoop(1 + segments, 0.82, 0.25, angleOffset + halfStep);
+    setOutlineLoop(1 + segments * 2, 0.96, 0.06, angleOffset);
+    setOutlineLoop(1 + segments * 3, 0.55, -0.36, angleOffset + halfStep);
+    positions.push(0, -0.84, 0);
+  }
 
   for (let i = 0; i < segments; i += 1) {
     const next = (i + 1) % segments;
@@ -166,6 +265,7 @@ function GemPart({
   lowPower,
   reducedMotion,
   refraction,
+  viewerV2,
 }: {
   shape: GemShape;
   dims: GemDimensionsMm;
@@ -173,9 +273,10 @@ function GemPart({
   lowPower: boolean;
   reducedMotion: boolean;
   refraction?: GemRefractionConfig;
+  viewerV2: boolean;
 }) {
-  const matProps = useMemo(() => getDiamondMaterialProps(color, lowPower), [color, lowPower]);
-  const swapRef = useSwapOvershoot(`${shape}-${dims.lengthMm}-${dims.widthMm}-${color}`, reducedMotion);
+  const matProps = useMemo(() => getDiamondMaterialProps(color, lowPower, viewerV2), [color, lowPower, viewerV2]);
+  const swapRef = useSwapOvershoot(`${shape}-${dims.lengthMm}-${dims.widthMm}-${color}`, reducedMotion, viewerV2 ? 0.18 : 0.45);
 
   const sx = dims.widthMm * MM_TO_UNIT;
   const sz = dims.lengthMm * MM_TO_UNIT;
@@ -198,8 +299,8 @@ function GemPart({
       geo.clearGroups();
       return geo;
     }
-    return buildClosedFacetedDiamondGeometry(isSquareCut ? 4 : 16);
-  }, [shape, isSquareCut]);
+    return buildClosedFacetedDiamondGeometry(isSquareCut ? 4 : 16, viewerV2 ? shape : undefined);
+  }, [shape, isSquareCut, viewerV2]);
 
   useEffect(() => {
     return () => {
@@ -220,8 +321,9 @@ function GemPart({
         ...matProps,
         envMapIntensity: 2.2,
         clearcoat: 1,
-        metalness: 0.14,
+        metalness: viewerV2 ? 0 : 0.14,
         roughness: 0.02,
+        ...(viewerV2 ? { transmission: lowPower ? 0.18 : 0.58, thickness: lowPower ? 0.6 : 1.4, dispersion: lowPower ? 0 : 2.8 } : {}),
       };
     }
     const bounceFactor = refraction?.bounces ?? 3;
@@ -236,7 +338,7 @@ function GemPart({
       metalness: 0.02,
       roughness: 0.015,
     };
-  }, [matProps, refraction?.bounces, useHighOpticalTransmission]);
+  }, [lowPower, matProps, refraction?.bounces, useHighOpticalTransmission, viewerV2]);
 
   return (
     <group ref={swapRef} name="gem_anchor">
@@ -256,16 +358,18 @@ function HeadPart({
   lowPower,
   reducedMotion,
   refraction,
+  viewerV2,
 }: {
   config: RingDesignConfig;
   dims: GemDimensionsMm;
   lowPower: boolean;
   reducedMotion: boolean;
   refraction?: GemRefractionConfig;
+  viewerV2: boolean;
 }) {
   const metalHex = resolveMetalHex(config.head.metal, config.head.metalColor);
   const headMeta = HEAD_STYLES.find((h) => h.id === config.head.style) ?? HEAD_STYLES[0];
-  const swapRef = useSwapOvershoot(`${config.head.style}-${config.head.metal}-${config.head.metalColor}`, reducedMotion);
+  const swapRef = useSwapOvershoot(`${config.head.style}-${config.head.metal}-${config.head.metalColor}`, reducedMotion, viewerV2 ? 0.18 : 0.45);
 
   const rx = (dims.widthMm * MM_TO_UNIT) / 2;
   const rz = (dims.lengthMm * MM_TO_UNIT) / 2;
@@ -279,8 +383,8 @@ function HeadPart({
   const isDiamondProngs = config.head.style === "Prongs with Diamonds";
 
   const sideMatProps = useMemo(
-    () => getDiamondMaterialProps(config.head.sideColor, lowPower),
-    [config.head.sideColor, lowPower]
+    () => getDiamondMaterialProps(config.head.sideColor, lowPower, viewerV2),
+    [config.head.sideColor, lowPower, viewerV2]
   );
 
   // InstancedMesh coordinates for Halo / Hidden Halo / Diamond Prongs
@@ -316,15 +420,20 @@ function HeadPart({
     mesh.instanceMatrix.needsUpdate = true;
   }, [haloCount, height, isDiamondProngs, isHalo, prongCount, rx, rz]);
 
-  const metalMatProps = {
-    color: metalHex,
-    metalness: 0.9,
-    roughness: 0.19,
-    envMapIntensity: 1.65,
-  };
+  const metalMatProps = getMetalMaterialProps(metalHex, viewerV2);
 
   return (
     <group ref={swapRef} name="head_seat">
+      {viewerV2 && <>
+        <mesh position={[0, -height * 0.18, 0]} scale={[rx * 1.12, rz * 1.12, 1]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <torusGeometry args={[0.98, 0.025, 12, 40]} />
+          <meshStandardMaterial {...metalMatProps} />
+        </mesh>
+        <mesh position={[0, height * 0.28, 0]} scale={[rx * 1.03, rz * 1.03, 1]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.98, 0.018, 10, 40]} />
+          <meshStandardMaterial {...metalMatProps} />
+        </mesh>
+      </>}
       {/* Gallery Seat Collar */}
       <mesh position={[0, 0.05, 0]} scale={[rx * 1.42, rz * 1.42, 1]} rotation={[Math.PI / 2, 0, 0]} castShadow>
         <torusGeometry args={[0.52, 0.046, 16, 36]} />
@@ -384,7 +493,7 @@ function HeadPart({
 
       {headMeta.hasSideStones && haloCount > 0 && (
         <instancedMesh ref={haloMeshRef} args={[undefined, undefined, haloCount]}>
-          <octahedronGeometry args={[1, 0]} />
+          {viewerV2 ? <icosahedronGeometry args={[1, 1]} /> : <octahedronGeometry args={[1, 0]} />}
           <meshPhysicalMaterial {...sideMatProps} />
         </instancedMesh>
       )}
@@ -398,6 +507,7 @@ function HeadPart({
           lowPower={lowPower}
           reducedMotion={reducedMotion}
           refraction={refraction}
+          viewerV2={viewerV2}
         />
       </group>
     </group>
@@ -411,16 +521,19 @@ function BandPart({
   config,
   lowPower,
   reducedMotion,
+  viewerV2,
 }: {
   config: RingDesignConfig;
   lowPower: boolean;
   reducedMotion: boolean;
+  viewerV2: boolean;
 }) {
   const metalHex = resolveMetalHex(config.band.metal, config.band.metalColor);
   const bandMeta = BAND_STYLES.find((b) => b.id === config.band.style) ?? BAND_STYLES[0];
   const swapRef = useSwapOvershoot(
     `${config.band.style}-${config.band.widthMm}-${config.band.metal}-${config.band.metalColor}`,
-    reducedMotion
+    reducedMotion,
+    viewerV2 ? 0.18 : 0.45
   );
 
   // Inner diameter from US size (fixed head stays anchored on band_top)
@@ -428,6 +541,11 @@ function BandPart({
   const innerRadius = (innerDiameterMm * MM_TO_UNIT) / 2;
   const tubeRadius = Math.max(0.06, (config.band.widthMm * MM_TO_UNIT) / 2.2);
   const majorRadius = innerRadius + tubeRadius;
+  const comfortFitGeometry = useMemo(
+    () => viewerV2 ? buildComfortFitGeometry(majorRadius, config.band.widthMm) : null,
+    [viewerV2, majorRadius, config.band.widthMm]
+  );
+  useEffect(() => () => comfortFitGeometry?.dispose(), [comfortFitGeometry]);
 
   const isSplit = config.band.style === "Split";
   const isTwisted = config.band.style.includes("Twisted") || config.band.style.includes("Crossover");
@@ -437,8 +555,8 @@ function BandPart({
   const sizeScaleCount = Math.round(bandMeta.paveCount * (innerDiameterMm / 16.5));
   const paveMeshRef = useRef<THREE.InstancedMesh>(null);
   const paveMatProps = useMemo(
-    () => getDiamondMaterialProps(config.band.color, lowPower),
-    [config.band.color, lowPower]
+    () => getDiamondMaterialProps(config.band.color, lowPower, viewerV2),
+    [config.band.color, lowPower, viewerV2]
   );
 
   useEffect(() => {
@@ -475,31 +593,31 @@ function BandPart({
         <>
           <mesh position={[0, 0, tubeRadius * 0.55]} castShadow receiveShadow>
             <torusGeometry args={[majorRadius, tubeRadius * 0.65, 24, 72]} />
-            <meshStandardMaterial color={metalHex} metalness={0.9} roughness={0.19} envMapIntensity={1.65} />
+          <SelectedMetalMaterial color={metalHex} viewerV2={viewerV2} />
           </mesh>
           <mesh position={[0, 0, -tubeRadius * 0.55]} castShadow receiveShadow>
             <torusGeometry args={[majorRadius, tubeRadius * 0.65, 24, 72]} />
-            <meshStandardMaterial color={metalHex} metalness={0.9} roughness={0.19} envMapIntensity={1.65} />
+          <SelectedMetalMaterial color={metalHex} viewerV2={viewerV2} />
           </mesh>
         </>
       ) : (
         <mesh scale={isEuro ? [1.04, 0.97, 1] : [1, 1, 1]} castShadow receiveShadow>
-          <torusGeometry args={[majorRadius, tubeRadius, 28, 84]} />
-          <meshStandardMaterial color={metalHex} metalness={0.9} roughness={0.19} envMapIntensity={1.65} />
+          {comfortFitGeometry ? <primitive object={comfortFitGeometry} attach="geometry" /> : <torusGeometry args={[majorRadius, tubeRadius, 28, 84]} />}
+          <SelectedMetalMaterial color={metalHex} viewerV2={viewerV2} />
         </mesh>
       )}
 
       {isTwisted && (
         <mesh rotation={[0.08, 0, 0]} castShadow>
           <torusGeometry args={[majorRadius, tubeRadius * 0.68, 20, 72]} />
-          <meshStandardMaterial color={metalHex} metalness={0.9} roughness={0.19} envMapIntensity={1.65} />
+          <SelectedMetalMaterial color={metalHex} viewerV2={viewerV2} />
         </mesh>
       )}
 
       {/* InstancedMesh Pavé Diamonds along band curve */}
       {sizeScaleCount > 0 && (
         <instancedMesh ref={paveMeshRef} args={[undefined, undefined, sizeScaleCount]}>
-          <octahedronGeometry args={[1, 0]} />
+          {viewerV2 ? <icosahedronGeometry args={[1, 1]} /> : <octahedronGeometry args={[1, 0]} />}
           <meshPhysicalMaterial {...paveMatProps} />
         </instancedMesh>
       )}
@@ -517,12 +635,14 @@ export function AssembledRing3D({
   lowPower,
   reducedMotion,
   refraction,
+  viewerV2 = false,
 }: {
   config: RingDesignConfig;
   dims: GemDimensionsMm;
   lowPower: boolean;
   reducedMotion: boolean;
   refraction?: GemRefractionConfig;
+  viewerV2?: boolean;
 }) {
   const innerDiameterMm = usRingSizeToDiameterMm(config.ringSize);
   const innerRadius = (innerDiameterMm * MM_TO_UNIT) / 2;
@@ -531,7 +651,7 @@ export function AssembledRing3D({
 
   return (
     <group rotation={[0.16, -0.35, 0]} position={[0, -0.18, 0]}>
-      <BandPart config={config} lowPower={lowPower} reducedMotion={reducedMotion} />
+      <BandPart config={config} lowPower={lowPower} reducedMotion={reducedMotion} viewerV2={viewerV2} />
       <group name="band_top" position={[0, bandTopY, 0]}>
         <HeadPart
           config={config}
@@ -539,6 +659,7 @@ export function AssembledRing3D({
           lowPower={lowPower}
           reducedMotion={reducedMotion}
           refraction={refraction}
+          viewerV2={viewerV2}
         />
       </group>
     </group>

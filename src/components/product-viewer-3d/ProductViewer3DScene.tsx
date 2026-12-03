@@ -16,6 +16,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { AssembledRing3D } from "@/components/design-lab/ModularParts3D";
 import { DEFAULT_DESIGN_CONFIG, type RingDesignConfig } from "@/lib/design-lab/schema";
 import { getGemDimensionsMm, type GemDimensionsMm } from "@/lib/design-lab/sizing";
+import { getViewerGemDimensionsMm } from "@/lib/viewer-3d/carat-mm-table";
 import {
   disposeObject3D,
   getCachedModelScene,
@@ -290,6 +291,7 @@ function CachedGlbAsset({
 
 export interface ProductViewer3DSceneHandle {
   captureScreenshot: () => string | null;
+  getSnapshot: (options: { view: "top" | "angle"; size: number; transparent: true }) => Promise<Blob | null>;
 }
 
 export interface ProductViewer3DSceneProps {
@@ -301,6 +303,8 @@ export interface ProductViewer3DSceneProps {
   reducedMotion: boolean;
   isDark: boolean;
   isActive: boolean;
+  viewerV2?: boolean;
+  snapshotEnabled?: boolean;
   modelUrl?: string;
   designLabConfig?: RingDesignConfig;
   gemDimensions?: GemDimensionsMm;
@@ -325,6 +329,8 @@ export function ProductViewer3DScene({
   reducedMotion,
   isDark,
   isActive,
+  viewerV2 = false,
+  snapshotEnabled = false,
   modelUrl,
   designLabConfig,
   gemDimensions,
@@ -356,8 +362,10 @@ export function ProductViewer3DScene({
 
   const effectiveConfig = designLabConfig ?? DEFAULT_DESIGN_CONFIG;
   const effectiveDims = useMemo(
-    () => gemDimensions ?? getGemDimensionsMm(effectiveConfig.diamond.shape, effectiveConfig.diamond.carat),
-    [gemDimensions, effectiveConfig.diamond.shape, effectiveConfig.diamond.carat]
+    () => gemDimensions ?? (viewerV2
+      ? getViewerGemDimensionsMm(effectiveConfig.diamond.shape, effectiveConfig.diamond.carat)
+      : getGemDimensionsMm(effectiveConfig.diamond.shape, effectiveConfig.diamond.carat)),
+    [gemDimensions, effectiveConfig.diamond.shape, effectiveConfig.diamond.carat, viewerV2]
   );
 
   // Stop auto-rotate loop 4s after last interaction or when spin mode leaves
@@ -415,13 +423,21 @@ export function ProductViewer3DScene({
 
   return (
     <Canvas
+      key={snapshotEnabled ? (viewerV2 ? "viewer-v2-snapshot" : "viewer-legacy-snapshot") : "viewer-legacy"}
       frameloop={isActive ? "demand" : "never"}
       shadows={preset.enableShadows}
       dpr={[1, dpr]}
-      gl={{ preserveDrawingBuffer: true, antialias: tier !== "low", powerPreference: "high-performance" }}
+      gl={{
+        preserveDrawingBuffer: true,
+        antialias: tier !== "low",
+        powerPreference: "high-performance",
+        alpha: snapshotEnabled,
+        ...(viewerV2 ? { toneMapping: THREE.ACESFilmicToneMapping, outputColorSpace: THREE.SRGBColorSpace } : {}),
+      }}
       camera={{ position: CAMERA_PRESETS[viewPreset].pos, fov: 36 }}
-      onCreated={({ gl, invalidate }) => {
+      onCreated={({ gl, invalidate, scene, camera }) => {
         glCanvasRef.current = gl.domElement;
+        if (viewerV2) gl.toneMappingExposure = 1.08;
         const onLost = (e: Event) => {
           e.preventDefault();
           onContextLost();
@@ -435,6 +451,60 @@ export function ProductViewer3DScene({
             } catch {
               return null;
             }
+          },
+          getSnapshot: async ({ view, size, transparent }) => {
+            const outputSize = Math.max(64, Math.min(1024, Math.round(size)));
+            const target = new THREE.WebGLRenderTarget(outputSize, outputSize, {
+              format: THREE.RGBAFormat,
+              type: THREE.UnsignedByteType,
+              depthBuffer: true,
+              stencilBuffer: false,
+              samples: gl.capabilities.isWebGL2 ? 4 : 0,
+            });
+            target.texture.colorSpace = THREE.SRGBColorSpace;
+            const savedTarget = gl.getRenderTarget();
+            const savedBackground = scene.background;
+            const savedClearColor = gl.getClearColor(new THREE.Color()).clone();
+            const savedClearAlpha = gl.getClearAlpha();
+            const snapshotCamera = camera.clone() as THREE.PerspectiveCamera;
+            const angle = view === "top" ? [0, 0, 3.35] : [2.55, 1.98, 3.05];
+            snapshotCamera.aspect = 1;
+            snapshotCamera.position.set(angle[0], angle[1], angle[2]);
+            snapshotCamera.up.set(0, 1, 0);
+            snapshotCamera.lookAt(0, 0.34, 0);
+            snapshotCamera.updateProjectionMatrix();
+            let snapshotCanvas: HTMLCanvasElement | null = null;
+            try {
+              if (transparent) scene.background = null;
+              gl.setClearColor(0xffffff, transparent ? 0 : 1);
+              gl.setRenderTarget(target);
+              gl.clear(true, true, true);
+              gl.render(scene, snapshotCamera);
+              const pixels = new Uint8Array(outputSize * outputSize * 4);
+              gl.readRenderTargetPixels(target, 0, 0, outputSize, outputSize, pixels);
+              snapshotCanvas = document.createElement("canvas");
+              snapshotCanvas.width = outputSize;
+              snapshotCanvas.height = outputSize;
+              const context = snapshotCanvas.getContext("2d");
+              if (!context) return null;
+              const image = context.createImageData(outputSize, outputSize);
+              const rowBytes = outputSize * 4;
+              for (let row = 0; row < outputSize; row += 1) {
+                const from = (outputSize - row - 1) * rowBytes;
+                image.data.set(pixels.subarray(from, from + rowBytes), row * rowBytes);
+              }
+              context.putImageData(image, 0, 0);
+            } catch {
+              return null;
+            } finally {
+              gl.setRenderTarget(savedTarget);
+              gl.setClearColor(savedClearColor, savedClearAlpha);
+              scene.background = savedBackground;
+              target.dispose();
+              invalidate();
+            }
+            if (!snapshotCanvas) return null;
+            return new Promise<Blob | null>((resolve) => snapshotCanvas?.toBlob(resolve, "image/png"));
           },
         });
         invalidate();
@@ -457,7 +527,7 @@ export function ProductViewer3DScene({
         }}
       />
 
-      <color attach="background" args={[isDark ? "#071a15" : "#f7f4ee"]} />
+      {!viewerV2 && <color attach="background" args={[isDark ? "#071a15" : "#f7f4ee"]} />}
 
       {/* Full 360° Bright Studio Softbox Dome (prevents dark black/green shadows on high-metalness prongs) */}
       <Environment resolution={preset.envResolution} frames={1}>
@@ -470,12 +540,16 @@ export function ProductViewer3DScene({
         <Lightformer intensity={2.2} position={[-5, 2.5, -3]} scale={[7, 5, 1]} color="#f5e6c4" />
         <Lightformer intensity={2.4} position={[0, 2, -6]} scale={[8, 4, 1]} color="#ffffff" />
         <Lightformer intensity={1.8} position={[0, -4, 3]} scale={[9, 4, 1]} color="#efe8da" />
+        {viewerV2 && <>
+          <Lightformer intensity={0.22} position={[-4, 1.5, 2]} scale={[1.1, 8, 1]} color="#0b2e26" />
+          <Lightformer intensity={0.18} position={[4, 1, -2]} scale={[1.2, 7, 1]} color="#0b2e26" />
+        </>}
       </Environment>
 
-      <ambientLight intensity={isDark ? 0.85 : 1.05} />
-      <hemisphereLight args={["#ffffff", "#e8dfc9", 0.75]} />
-      <directionalLight position={[4, 7, 5]} intensity={2.4} castShadow={preset.enableShadows} />
-      <directionalLight position={[-4, 4, -4]} intensity={1.45} color="#fff3dc" />
+      <ambientLight intensity={viewerV2 ? 0.42 : isDark ? 0.85 : 1.05} />
+      <hemisphereLight args={["#ffffff", "#e8dfc9", viewerV2 ? 0.35 : 0.75]} />
+      <directionalLight position={[4, 7, 5]} intensity={viewerV2 ? 1.3 : 2.4} castShadow={preset.enableShadows} />
+      <directionalLight position={[-4, 4, -4]} intensity={viewerV2 ? 1.1 : 1.45} color="#fff3dc" />
 
       <group ref={sceneGroupRef}>
         {modelUrl && !designLabConfig && (
@@ -489,6 +563,7 @@ export function ProductViewer3DScene({
             lowPower={tier === "low" || isMobile}
             reducedMotion={reducedMotion}
             refraction={refractionProp}
+            viewerV2={viewerV2}
           />
         )}
 

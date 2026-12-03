@@ -54,11 +54,13 @@ import {
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { cn } from "@/lib/utils";
 import { ImageSequenceFallback } from "./ImageSequenceFallback";
+import { useViewerFeatureFlags } from "@/lib/viewer-3d/feature-flags";
 import type { ProductViewer3DSceneHandle } from "./ProductViewer3DScene";
 import type {
   CameraViewPreset,
   ProductViewer3DProps,
   ProductViewer3DHandle,
+  ProductViewerSnapshotOptions,
   QualityTier,
   ViewerMode,
 } from "./types";
@@ -78,8 +80,13 @@ const MODE_OPTIONS: { id: ViewerMode; label: string; icon: typeof RotateCw }[] =
 
 const VIEW_PRESETS: CameraViewPreset[] = ["Front", "Top", "Side", "Profile", "Finger View"];
 
-export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3DProps>(
-  function ProductViewer3D(
+type InternalViewerProps = ProductViewer3DProps & {
+  viewerV2?: boolean;
+  snapshotEnabled?: boolean;
+};
+
+const ProductViewer3DBase = forwardRef<ProductViewer3DHandle, InternalViewerProps>(
+  function ProductViewer3DBase(
     {
       productName,
       altText,
@@ -100,6 +107,8 @@ export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3D
       className,
       screenReaderSummary,
       onModeChange,
+      viewerV2 = false,
+      snapshotEnabled = false,
     },
     ref
   ) {
@@ -276,10 +285,13 @@ export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3D
 
     useImperativeHandle(ref, () => ({
       captureScreenshot: () => sceneHandleRef.current?.captureScreenshot() ?? null,
+      getSnapshot: (options: ProductViewerSnapshotOptions) => snapshotEnabled
+        ? sceneHandleRef.current?.getSnapshot(options) ?? Promise.resolve(null)
+        : Promise.resolve(null),
       setMode,
       setView,
       resetView,
-    }));
+    }), [resetView, setMode, setView, snapshotEnabled]);
 
     const updateMaterialConfig = (updater: (prev: RingDesignConfig) => RingDesignConfig) => {
       if (onDesignConfigChange) {
@@ -340,6 +352,7 @@ export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3D
       <div
         ref={rootRef}
         data-viewer-root
+        data-viewer-version={viewerV2 ? "v2" : "legacy"}
         tabIndex={0}
         onKeyDown={handleContainerKeyDown}
         onMouseEnter={() => {
@@ -369,7 +382,10 @@ export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3D
           onPointerDown={handleDoubleActivateGem}
           style={{ touchAction: "pan-y" }}
           className={cn(
-            "relative w-full overflow-hidden bg-theme-bg",
+            "relative w-full overflow-hidden",
+            viewerV2
+              ? "bg-[radial-gradient(ellipse_at_center,_var(--theme-surface)_0%,_var(--theme-bg)_72%,_var(--theme-elevated)_100%)]"
+              : "bg-theme-bg",
             isFullscreen
               ? "flex-1"
               : stageClassName
@@ -441,6 +457,8 @@ export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3D
                   reducedMotion={reducedMotion}
                   isDark={isDark}
                   isActive={nearViewport}
+                  viewerV2={viewerV2}
+                  snapshotEnabled={snapshotEnabled}
                   modelUrl={modelUrl}
                   designLabConfig={effectiveConfig}
                   gemDimensions={gemDimensions}
@@ -732,5 +750,12 @@ export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3D
         </div>
       </div>
     );
+  }
+);
+
+export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3DProps>(
+  function ProductViewer3D(props, ref) {
+    const { viewerV2 } = useViewerFeatureFlags();
+    return <ProductViewer3DBase {...props} ref={ref} viewerV2={viewerV2} snapshotEnabled={viewerV2} />;
   }
 );

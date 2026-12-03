@@ -3,6 +3,7 @@
 import { forwardRef, useImperativeHandle, useMemo, useRef } from "react";
 import type { RingDesignConfig } from "@/lib/design-lab/schema";
 import type { GemDimensionsMm } from "@/lib/design-lab/sizing";
+import { ViewerFeatureFlagProvider, type ViewerFeatureFlagOverrides } from "@/lib/viewer-3d/feature-flags";
 import { RING_MODELS } from "@/lib/data";
 import { ProductViewer3D } from "@/components/product-viewer-3d/ProductViewer3D";
 import type {
@@ -26,6 +27,7 @@ interface DesignLabCanvasProps {
   showHotspots?: boolean;
   stageClassName?: string;
   onConfigChange?: (updater: (prev: RingDesignConfig) => RingDesignConfig) => void;
+  featureFlagOverrides?: ViewerFeatureFlagOverrides;
 }
 
 export const DesignLabCanvas = forwardRef<DesignLabCanvasHandle, DesignLabCanvasProps>(
@@ -39,6 +41,7 @@ export const DesignLabCanvas = forwardRef<DesignLabCanvasHandle, DesignLabCanvas
       showHotspots = false,
       stageClassName,
       onConfigChange,
+      featureFlagOverrides = {},
     },
     ref
   ) {
@@ -70,6 +73,7 @@ export const DesignLabCanvas = forwardRef<DesignLabCanvasHandle, DesignLabCanvas
 
     return (
       <div className="w-full" aria-label={screenReaderSummary}>
+        <ViewerFeatureFlagProvider value={featureFlagOverrides}>
         <ProductViewer3D
           ref={viewerRef}
           productName={`${config.diamond.carat.toFixed(2)} ct ${config.diamond.shape} Ring`}
@@ -87,6 +91,7 @@ export const DesignLabCanvas = forwardRef<DesignLabCanvasHandle, DesignLabCanvas
           activation="view"
           screenReaderSummary={screenReaderSummary}
         />
+        </ViewerFeatureFlagProvider>
       </div>
     );
   }
