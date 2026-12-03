@@ -44,7 +44,7 @@ export const VIEWER_PRODUCT_MANIFEST: Record<string, ProductViewerManifestEntry>
 };
 
 export function resolveProductManifestEntry(slug: string | undefined, fallbackName: string, fallbackPoster: string): ProductViewerManifestEntry {
-  if (slug && VIEWER_PRODUCT_MANIFEST[slug]) {
+  if (slug && Object.prototype.hasOwnProperty.call(VIEWER_PRODUCT_MANIFEST, slug)) {
     return VIEWER_PRODUCT_MANIFEST[slug];
   }
   return {

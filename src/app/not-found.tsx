@@ -1,5 +1,12 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ArrowRight, Compass, Sparkles } from "lucide-react";
+import { CATEGORY_CARD_TILES } from "@/lib/card-content";
+
+export const metadata: Metadata = {
+  title: "Page not found",
+  robots: { index: false, follow: true },
+};
 
 export default function NotFoundPage() {
   return (
@@ -23,8 +30,18 @@ export default function NotFoundPage() {
         </h1>
 
         <p className="text-sm text-theme-emerald-fg/80 text-pretty max-w-md mx-auto">
-          The page or stone reference you followed may have been archived or claimed by another collector. Explore our live atelier below.
+          We couldn’t find that page. Search the collection or browse a category below.
         </p>
+
+        <form action="/diamonds" className="mx-auto flex max-w-md gap-2 text-left">
+          <label htmlFor="not-found-search" className="sr-only">Search diamonds and jewelry</label>
+          <input id="not-found-search" name="q" type="search" placeholder="Search diamonds and jewelry" className="min-h-11 min-w-0 flex-1 rounded-pill border border-theme-accent/45 bg-theme-bg px-4 text-theme-text placeholder:text-theme-muted" />
+          <button type="submit" className="min-h-11 rounded-pill bg-theme-accent px-5 text-sm font-semibold text-theme-accent-fg">Search</button>
+        </form>
+
+        <nav aria-label="Popular categories" className="flex flex-wrap justify-center gap-x-5 gap-y-1">
+          {CATEGORY_CARD_TILES.slice(0, 5).map((category) => <Link key={category.id} href={category.href} className="min-h-11 inline-flex items-center text-sm text-theme-champagne-soft underline-offset-4 hover:underline">{category.title}</Link>)}
+        </nav>
 
         <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link

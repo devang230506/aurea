@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import { Product360DemoClient } from "./Product360DemoClient";
-import { resolveProductManifestEntry } from "@/lib/viewer-3d/manifest";
+import { resolveProductManifestEntry, VIEWER_PRODUCT_MANIFEST } from "@/lib/viewer-3d/manifest";
 import { RING_MODELS } from "@/lib/data";
+import { notFound } from "next/navigation";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return Object.keys(VIEWER_PRODUCT_MANIFEST).map((slug) => ({ slug }));
+}
 
 export async function generateMetadata({
   params,
@@ -9,6 +16,7 @@ export async function generateMetadata({
   params: { slug: string };
 }): Promise<Metadata> {
   const slug = params.slug || "solitaire-ring";
+  if (!Object.prototype.hasOwnProperty.call(VIEWER_PRODUCT_MANIFEST, slug)) notFound();
   const entry = resolveProductManifestEntry(
     slug,
     slug.replace(/-/g, " "),
@@ -33,6 +41,7 @@ export async function generateMetadata({
 
 export default function Product360DemoPage({ params }: { params: { slug: string } }) {
   const slug = params.slug || "solitaire-ring";
+  if (!Object.prototype.hasOwnProperty.call(VIEWER_PRODUCT_MANIFEST, slug)) notFound();
   const entry = resolveProductManifestEntry(
     slug,
     slug
