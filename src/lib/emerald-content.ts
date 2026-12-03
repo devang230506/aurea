@@ -1,6 +1,7 @@
 // CMS-ready typed content config for the AUREA Emerald & Ivory storefront.
 // All copy, offers, categories, tiles, and editorial collections are driven from here.
 import { DIAMOND_SHAPES } from "./shapes";
+import { CATEGORY_CARD_TILES, STYLE_CARD_TILES } from "./card-content";
 
 export interface MegaMenuColumn {
   heading: string;
@@ -11,6 +12,7 @@ export interface MegaMenuItem {
   id: string;
   label: string;
   href: string;
+  hasMenu?: boolean;
   columns: MegaMenuColumn[];
   promo: {
     title: string;
@@ -40,105 +42,55 @@ const PROMO_IMAGES = {
   showroom: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1000&q=85",
 };
 
-const STANDARD_COLUMNS = (baseHref: string): MegaMenuColumn[] => [
-  {
-    heading: "Design Your Own",
-    links: [
-      { label: "Start With a Diamond", href: "/diamonds" },
-      { label: "Start With a Setting", href: "/design-lab" },
-      { label: "3D Ring Design Lab", href: "/design-lab" },
-    ],
-  },
-  {
-    heading: "Shop by Shape",
-    links: [
-      { label: "Oval & Round", href: "/diamonds?shape=Oval" },
-      { label: "Emerald & Asscher", href: "/diamonds?shape=Emerald" },
-      { label: "Cushion & Pear", href: "/diamonds?shape=Cushion" },
-    ],
-  },
-  {
-    heading: "Styles",
-    links: [
-      { label: "Solitaire & Hidden Halo", href: baseHref },
-      { label: "Nature-Inspired & Vintage", href: baseHref },
-      { label: "Three Stone & Bezel", href: baseHref },
-    ],
-  },
-  {
-    heading: "Guides",
-    links: [
-      { label: "Ring Size Guide", href: "/size-guide" },
-      { label: "4Cs & GIA Grading FAQ", href: "/faq" },
-      { label: "Insured Shipping & Warranty", href: "/shipping" },
-    ],
-  },
-  {
-    heading: "Featured",
-    links: [
-      { label: "Signature Atelier", href: "/#editorial-carousel" },
-      { label: "Ready to Ship", href: "/diamonds" },
-      { label: "Top Rated Pieces", href: "/#editorial-carousel" },
-    ],
-  },
-];
-
 export const MEGA_MENU_ITEMS: MegaMenuItem[] = [
   {
-    id: "engagement-rings",
-    label: "Engagement Rings",
+    id: "rings",
+    label: "Rings",
     href: "/design-lab",
-    columns: STANDARD_COLUMNS("/design-lab"),
-    promo: { title: "Bespoke 3D Design Lab", subtitle: "Craft your setting in real time", image: PROMO_IMAGES.ring, href: "/design-lab" },
-  },
-  {
-    id: "wedding-rings",
-    label: "Wedding Rings",
-    href: "/design-lab",
-    columns: STANDARD_COLUMNS("/design-lab"),
-    promo: { title: "Eternity & Pavé Bands", subtitle: "Matched in 18K gold & platinum", image: PROMO_IMAGES.pave, href: "/design-lab" },
+    hasMenu: true,
+    columns: [
+      { heading: "Engagement Rings", links: [{ label: "Engagement Rings", href: "/design-lab" }, { label: "Solitaire", href: "/design-lab?bs=Solitaire" }] },
+      { heading: "Wedding Rings", links: [{ label: "Women's Wedding", href: "/diamonds?occasion=wedding" }, { label: "Men's Wedding", href: "/design-lab?metal=platinum&w=5" }] },
+      { heading: "Shop by Style", links: [{ label: "Nature-Inspired", href: "/design-lab?bs=Marquise+Floral" }, { label: "Three Stone", href: "/design-lab?hs=Prongs+with+Diamonds" }, { label: "Bezel", href: "/design-lab?hs=Bezel" }] },
+      { heading: "Shop by Shape", links: [{ label: "Oval", href: "/diamonds?shape=Oval" }, { label: "Emerald", href: "/diamonds?shape=Emerald" }, { label: "Cushion", href: "/diamonds?shape=Cushion" }] },
+    ],
+    promo: { title: "Bespoke 3D Design Lab", subtitle: "Explore a custom ring setting", image: "/images/placeholders/aurea-studio-placeholder.webp", href: "/design-lab" },
   },
   {
     id: "diamonds",
     label: "Diamonds",
     href: "/diamonds",
-    columns: STANDARD_COLUMNS("/diamonds"),
-    promo: { title: "50,000+ Certified Stones", subtitle: "GIA, IGI & GCAL verified", image: PROMO_IMAGES.gemstone, href: "/diamonds" },
+    columns: [], promo: { title: "Explore Diamonds", subtitle: "Browse the diamond collection", image: "/images/placeholders/aurea-studio-placeholder.webp", href: "/diamonds" },
   },
   {
     id: "jewelry",
     label: "Jewelry",
     href: "/#shop-by-category",
-    columns: STANDARD_COLUMNS("/#editorial-carousel"),
-    promo: { title: "Fine Everyday Silhouettes", subtitle: "Studs, tennis bracelets & drops", image: PROMO_IMAGES.earrings, href: "/#shop-by-category" },
+    columns: [], promo: { title: "Jewelry", subtitle: "Browse the jewelry collection", image: "/images/placeholders/aurea-studio-placeholder.webp", href: "/#shop-by-category" },
   },
   {
     id: "gemstones",
     label: "Gemstones",
     href: "/diamonds?shape=Emerald",
-    columns: STANDARD_COLUMNS("/diamonds"),
-    promo: { title: "Colombian Emerald & Sapphire", subtitle: "Ethically sourced center stones", image: PROMO_IMAGES.gemstone, href: "/diamonds" },
+    columns: [], promo: { title: "Gemstones", subtitle: "Browse diamond shapes and stones", image: "/images/placeholders/aurea-studio-placeholder.webp", href: "/diamonds" },
   },
   {
     id: "gifts",
     label: "Gifts",
     href: "/#gifting",
-    columns: STANDARD_COLUMNS("/#gifting"),
-    promo: { title: "Curated Milestone Gifts", subtitle: "Under $250, $500 & $1,000", image: PROMO_IMAGES.necklace, href: "/#gifting" },
+    columns: [], promo: { title: "Gifts", subtitle: "Explore the gifting collection", image: "/images/placeholders/aurea-studio-placeholder.webp", href: "/#gifting" },
   },
   {
     id: "about",
     label: "About",
     href: "/#brand-mission",
-    columns: STANDARD_COLUMNS("/#brand-mission"),
-    promo: { title: "Beyond Conflict-Free", subtitle: "100% recycled precious metals", image: PROMO_IMAGES.halo, href: "/#brand-mission" },
+    columns: [], promo: { title: "About AUREA", subtitle: "Learn about our atelier", image: "/images/placeholders/aurea-studio-placeholder.webp", href: "/#brand-mission" },
   },
   {
     id: "stores",
     label: "Stores",
     href: "/#showroom",
-    columns: STANDARD_COLUMNS("/#showroom"),
-    promo: { title: "Visit Our Showrooms", subtitle: "Private gemologist appointments", image: PROMO_IMAGES.showroom, href: "/#showroom" },
+    columns: [], promo: { title: "Stores", subtitle: "Book an appointment", image: "/images/placeholders/aurea-studio-placeholder.webp", href: "/#showroom" },
   },
 ];
 
@@ -153,16 +105,7 @@ export const HERO_CAMPAIGN = {
   posterImage: PROMO_IMAGES.ring,
 };
 
-export const CATEGORY_PHOTO_TILES = [
-  { title: "Engagement", href: "/design-lab?head=hidden-halo", image: PROMO_IMAGES.ring },
-  { title: "Women's Wedding", href: "/diamonds?occasion=wedding", image: PROMO_IMAGES.pave },
-  { title: "Men's Wedding", href: "/design-lab?metal=platinum&w=5", image: "https://images.unsplash.com/photo-1584115838497-f317f7455abe?auto=format&fit=crop&w=800&q=85" },
-  { title: "Gemstone", href: "/diamonds?category=gemstone", image: PROMO_IMAGES.gemstone },
-  { title: "Earrings", href: "/diamonds?category=earrings", image: PROMO_IMAGES.earrings },
-  { title: "Necklaces", href: "/diamonds?category=necklaces", image: PROMO_IMAGES.necklace },
-  { title: "Bracelets", href: "/diamonds?category=bracelets", image: PROMO_IMAGES.bracelet },
-  { title: "Rings", href: "/diamonds?category=rings", image: PROMO_IMAGES.halo },
-] as const;
+export const CATEGORY_PHOTO_TILES = CATEGORY_CARD_TILES;
 
 export const LOOSE_STONE_SHAPES = DIAMOND_SHAPES;
 
@@ -175,14 +118,7 @@ export const SEASONAL_OFFER_BANNER = {
   code: "EMERALD",
 };
 
-export const ENGAGEMENT_RING_STYLES = [
-  { title: "Nature-Inspired", desc: "Botanical gallery vines & leaf prongs", href: "/design-lab?bs=Marquise+Floral", image: "https://images.unsplash.com/photo-1512163143273-bde0e3cc7407?auto=format&fit=crop&w=800&q=85" },
-  { title: "Vintage", desc: "Art Deco milgrain & heirloom filigree", href: "/design-lab?bs=Harmony", image: "https://images.unsplash.com/photo-1543294001-f7cd5d7fb516?auto=format&fit=crop&w=800&q=85" },
-  { title: "Three Stone", desc: "Tapered baguettes & side brilliants", href: "/design-lab?hs=Prongs+with+Diamonds", image: "https://images.unsplash.com/photo-1613945407943-59cd755fd69e?auto=format&fit=crop&w=800&q=85" },
-  { title: "Solitaire", desc: "Architectural purity in gold or platinum", href: "/design-lab?bs=Solitaire", image: PROMO_IMAGES.ring },
-  { title: "Bridal Sets", desc: "Flush-fit contoured engagement & wedding pairs", href: "/design-lab?bs=Halfway+Pave", image: PROMO_IMAGES.pave },
-  { title: "Bezel", desc: "Sleek protective collar with modern lines", href: "/design-lab?hs=Bezel", image: "https://images.unsplash.com/photo-1598560917807-1bae44bd2be8?auto=format&fit=crop&w=800&q=85" },
-] as const;
+export const ENGAGEMENT_RING_STYLES = STYLE_CARD_TILES;
 
 export const GIFTING_CATEGORIES = [
   { title: "Engagement Milestones", desc: "GIA & IGI center stones ready for bespoke setting", href: "/diamonds?occasion=engagement", image: PROMO_IMAGES.ring },
@@ -242,11 +178,7 @@ export const MISSION_SLIDES = [
   },
 ] as const;
 
-export const SOCIAL_REVIEWS = [
-  { author: "Elena V.", location: "New York", rating: 5, text: "The emerald-cut stone matched its exact 3D Design Lab dimensions down to the millimeter." },
-  { author: "Arjun M.", location: "San Francisco", rating: 5, text: "Booked a virtual gemologist session and saved over $3,200 compared to traditional jewelers." },
-  { author: "Claire D.", location: "Chicago", rating: 5, text: "The recycled 18K yellow gold tulip setting arrived ahead of the ship-by date. Unmatched craft." },
-] as const;
+// Ring and category tiles are maintained in card-content.ts as one typed image registry.
 
 export const INSTAGRAM_GALLERY = [
   { alt: "Solitaire emerald ring on linen", image: PROMO_IMAGES.ring },

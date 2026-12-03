@@ -1,69 +1,45 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { cn } from "@/lib/utils";
-
-type CursorMode = "default" | "view" | "drag" | "play";
 
 export function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
-  const [mode, setMode] = useState<CursorMode>("default");
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
-    const isCoarse = window.matchMedia("(pointer: coarse)").matches;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (isCoarse || reduced) return;
-
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!finePointer.matches || reducedMotion.matches) return;
     setEnabled(true);
 
-    let rafId = 0;
-    let latestX = -100;
-    let latestY = -100;
-    let latestMode: CursorMode = "default";
-
-    const commit = () => {
-      const el = cursorRef.current;
-      if (el) {
-        el.style.transform = `translate3d(${latestX}px, ${latestY}px, 0) translate(-50%, -50%)`;
-      }
-      setMode((prev) => (prev === latestMode ? prev : latestMode));
+    const onMove = (event: MouseEvent) => {
+      const cursor = cursorRef.current;
+      if (!cursor) return;
+      const target = event.target instanceof Element ? event.target : null;
+      const inModal = Boolean(target?.closest('[role="dialog"], [data-modal]'));
+      const selectingText = Boolean(window.getSelection()?.toString());
+      cursor.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0) translate(-50%, -50%)`;
+      cursor.style.opacity = inModal || selectingText ? "0" : "1";
     };
-
-    const onMove = (e: MouseEvent) => {
-      latestX = e.clientX;
-      latestY = e.clientY;
-      const target = (e.target as HTMLElement | null)?.closest("[data-cursor]");
-      latestMode = (target?.getAttribute("data-cursor") as CursorMode | null) || "default";
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(commit);
-    };
-
+    const hide = () => { if (cursorRef.current) cursorRef.current.style.opacity = "0"; };
+    const show = () => { if (cursorRef.current) cursorRef.current.style.opacity = "1"; };
+    const onSelectionChange = () => { if (window.getSelection()?.toString()) hide(); };
     window.addEventListener("mousemove", onMove, { passive: true });
+    window.addEventListener("blur", hide);
+    window.addEventListener("focus", show);
+    document.addEventListener("mouseleave", hide);
+    document.addEventListener("mouseenter", show);
+    document.addEventListener("selectionchange", onSelectionChange);
     return () => {
       window.removeEventListener("mousemove", onMove);
-      cancelAnimationFrame(rafId);
+      window.removeEventListener("blur", hide);
+      window.removeEventListener("focus", show);
+      document.removeEventListener("mouseleave", hide);
+      document.removeEventListener("mouseenter", show);
+      document.removeEventListener("selectionchange", onSelectionChange);
     };
   }, []);
 
   if (!enabled) return null;
-
-  return (
-    <div
-      ref={cursorRef}
-      aria-hidden="true"
-      style={{ transform: "translate3d(-100px, -100px, 0) translate(-50%, -50%)" }}
-      className={cn(
-        "pointer-events-none fixed top-0 left-0 z-[90] flex items-center justify-center rounded-full transition-[width,height,background-color,border-color] duration-200 ease-out will-change-transform",
-        mode === "default" && "h-6 w-6 border border-theme-accent/60 bg-transparent",
-        mode === "view" && "h-16 w-16 bg-theme-accent text-theme-accent-fg text-[11px] font-semibold uppercase tracking-wider shadow-lg",
-        mode === "drag" && "h-16 w-16 border border-theme-accent bg-theme-overlay backdrop-blur-sm text-theme-accent text-[11px] font-semibold uppercase tracking-wider",
-        mode === "play" && "h-16 w-16 bg-theme-text text-theme-bg text-[11px] font-semibold uppercase tracking-wider shadow-xl"
-      )}
-    >
-      {mode === "view" && "View"}
-      {mode === "drag" && "Drag"}
-      {mode === "play" && "Play"}
-    </div>
-  );
+  return <div ref={cursorRef} aria-hidden="true" className="custom-cursor" />;
 }

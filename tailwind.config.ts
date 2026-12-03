@@ -52,8 +52,8 @@ const config: Config = {
         "fluid-h1": ["clamp(2.65rem, 5.4vw, 4.5rem)", { lineHeight: "1.02", letterSpacing: "-0.022em" }],
         "fluid-h2": ["clamp(1.95rem, 3.4vw, 2.95rem)", { lineHeight: "1.06", letterSpacing: "-0.015em" }],
         "fluid-h3": ["clamp(1.3rem, 1.9vw, 1.7rem)", { lineHeight: "1.18", letterSpacing: "-0.01em" }],
-        "fluid-body": ["clamp(1rem, 1.05vw, 1.125rem)", { lineHeight: "1.65" }],
-        "fluid-label": ["clamp(0.6875rem, 0.75vw, 0.75rem)", { lineHeight: "1.4", letterSpacing: "0.14em" }],
+        "fluid-body": ["clamp(1rem, 1.05vw, 1.0625rem)", { lineHeight: "1.5" }],
+        "fluid-label": ["clamp(0.8125rem, 0.9vw, 0.875rem)", { lineHeight: "1.4", letterSpacing: "0.14em" }],
         "fluid-btn": ["clamp(0.75rem, 0.85vw, 0.84rem)", { lineHeight: "1.2", letterSpacing: "0.1em" }],
       },
       maxWidth: {
