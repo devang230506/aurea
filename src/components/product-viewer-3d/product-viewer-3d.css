@@ -1,0 +1,13 @@
+.viewer-v2-stage {
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    var(--theme-surface) 0%,
+    var(--theme-bg) 68%,
+    var(--theme-elevated) 100%
+  );
+  isolation: isolate;
+}
+
+.viewer-v2-stage canvas {
+  background: transparent;
+}

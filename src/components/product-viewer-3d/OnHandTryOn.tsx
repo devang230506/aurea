@@ -1,15 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Download, Expand, RotateCcw, Share2, Upload, Video } from "lucide-react";
+import { Download, Expand, Minimize2, RotateCcw, Share2, Upload, Video } from "lucide-react";
 import { usRingSizeToDiameterMm } from "@/lib/design-lab/sizing";
 import type { RingDesignConfig } from "@/lib/design-lab/schema";
 import { US_RING_SIZES, type USRingSize } from "@/lib/design-lab/catalog";
+import { moveHandPlacement, toCanvasPoint, transformHandPlacement, type HandPlacement } from "@/lib/viewer-3d/on-hand-placement";
 import "./on-hand-try-on.css";
 
 const TONES = ["#edcdb5", "#d9ad8d", "#bd896b", "#9d6d53", "#79513f", "#573b32", "#352721"] as const;
 const ANCHOR = { x: 0.571, y: 0.46, rotation: 0, fingerWidthRatio: 0.085 };
-type Placement = { x: number; y: number; scale: number; rotation: number };
+type Placement = HandPlacement;
 
 function announce(event: string, detail?: Record<string, string | number>) {
   // Integrators may listen to these no-image-data events; no network request is made here.
@@ -22,7 +23,9 @@ export default function OnHandTryOn({ config, ringSnapshot }: { config: RingDesi
   const panelRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const drawVersionRef = useRef(0);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const dragStartRef = useRef<{ point: { x: number; y: number }; placement: Placement } | null>(null);
   const pinchStartRef = useRef<{ distance: number; angle: number; placement: Placement } | null>(null);
   const [mode, setMode] = useState<"model" | "your">("model");
   const [tone, setTone] = useState(3);
@@ -63,6 +66,7 @@ export default function OnHandTryOn({ config, ringSnapshot }: { config: RingDesi
   }, []);
 
   const draw = useCallback(async () => {
+    const drawVersion = ++drawVersionRef.current;
     const canvas = canvasRef.current;
     const panel = panelRef.current;
     if (!canvas || !panel) return;
@@ -83,6 +87,10 @@ export default function OnHandTryOn({ config, ringSnapshot }: { config: RingDesi
     ctx.fillRect(0, 0, rect.width, rect.height);
 
     const image = photoUrl ? await createImageBitmap(await (await fetch(photoUrl)).blob()) : null;
+    if (drawVersion !== drawVersionRef.current) {
+      image?.close();
+      return;
+    }
     if (image) {
       const scale = Math.max(rect.width / image.width, rect.height / image.height);
       ctx.filter = `brightness(${brightness})`;
@@ -116,6 +124,10 @@ export default function OnHandTryOn({ config, ringSnapshot }: { config: RingDesi
     }
 
     const ringImage = snapshotUrl ? await createImageBitmap(await (await fetch(snapshotUrl)).blob()) : null;
+    if (drawVersion !== drawVersionRef.current) {
+      ringImage?.close();
+      return;
+    }
     if (ringImage) {
       const fingerWidthPx = rect.width * ANCHOR.fingerWidthRatio;
       const pixelsPerMm = fingerWidthPx / innerDiameterMm;
@@ -133,17 +145,6 @@ export default function OnHandTryOn({ config, ringSnapshot }: { config: RingDesi
       ctx.filter = "none";
       ctx.globalAlpha = 0.98;
       ctx.drawImage(ringImage, -ringSizePx / 2, -ringSizePx / 2, ringSizePx, ringSizePx);
-      ctx.strokeStyle = "rgba(201, 170, 107, 0.72)";
-      ctx.lineWidth = 1;
-      ctx.setLineDash([3, 4]);
-      ctx.beginPath();
-      ctx.arc(0, 0, ringSizePx * 0.57, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = "#c9aa6b";
-      ctx.beginPath();
-      ctx.arc(0, -ringSizePx * 0.57, 4, 0, Math.PI * 2);
-      ctx.fill();
       ctx.restore();
       ringImage.close();
     }
@@ -252,21 +253,98 @@ export default function OnHandTryOn({ config, ringSnapshot }: { config: RingDesi
     announce("image_saved", { format: "png" });
   };
 
+  const togglePreviewFullscreen = async () => {
+    const root = rootRef.current;
+    if (fullscreen && document.fullscreenElement !== root) {
+      setFullscreen(false);
+      return;
+    }
+    if (document.fullscreenElement === root) {
+      try { await document.exitFullscreen(); } catch { setCameraError("The preview could not exit fullscreen. Press Escape to return."); }
+      return;
+    }
+    if (!root?.requestFullscreen) {
+      setFullscreen((current) => !current);
+      return;
+    }
+    try {
+      await root.requestFullscreen();
+    } catch {
+      setCameraError("Fullscreen is unavailable in this browser. You can still use the preview here.");
+    }
+  };
+
+  const getLocalPoint = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return toCanvasPoint(event.clientX, event.clientY, rect.left, rect.top);
+  };
+
   const updatePointer = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
-    const point = { x: event.clientX, y: event.clientY };
+    const point = getLocalPoint(event);
     pointersRef.current.set(event.pointerId, point);
-    if (pointersRef.current.size === 1) {
-      setPlacement((prev) => ({ ...prev, x: Math.max(0.1, Math.min(0.9, point.x / rect.width)), y: Math.max(0.1, Math.min(0.9, point.y / rect.height)) }));
+    if (pointersRef.current.size === 1 && dragStartRef.current) {
+      const start = dragStartRef.current;
+      setPlacement(moveHandPlacement(start.point, point, start.placement, rect.width, rect.height));
     } else if (pointersRef.current.size === 2) {
       const [a, b] = Array.from(pointersRef.current.values());
       const distance = Math.hypot(b.x - a.x, b.y - a.y);
       const angle = Math.atan2(b.y - a.y, b.x - a.x);
       if (!pinchStartRef.current) pinchStartRef.current = { distance, angle, placement };
       const start = pinchStartRef.current;
-      setPlacement({ ...start.placement, scale: Math.max(0.65, Math.min(1.8, start.placement.scale * distance / Math.max(1, start.distance))), rotation: start.placement.rotation + angle - start.angle });
+      setPlacement(transformHandPlacement(start.placement, start.distance, distance, start.angle, angle));
     }
-    announce("manual_adjusted", { method: pointersRef.current.size === 2 ? "pinch" : "drag" });
+  };
+
+  const startPointer = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const point = getLocalPoint(event);
+    pointersRef.current.set(event.pointerId, point);
+    if (pointersRef.current.size === 1) {
+      dragStartRef.current = { point, placement };
+      pinchStartRef.current = null;
+    } else if (pointersRef.current.size === 2) {
+      dragStartRef.current = null;
+      const [a, b] = Array.from(pointersRef.current.values());
+      pinchStartRef.current = {
+        distance: Math.hypot(b.x - a.x, b.y - a.y),
+        angle: Math.atan2(b.y - a.y, b.x - a.x),
+        placement,
+      };
+    }
+  };
+
+  const endPointer = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    const method = pointersRef.current.size > 1 ? "pinch" : "drag";
+    pointersRef.current.delete(event.pointerId);
+    pinchStartRef.current = null;
+    const remaining = pointersRef.current.values().next().value as { x: number; y: number } | undefined;
+    dragStartRef.current = remaining ? { point: remaining, placement } : null;
+    setAnnounceText("Ring placement adjusted");
+    announce("manual_adjusted", { method });
+  };
+
+  const handlePlacementKey = (event: React.KeyboardEvent<HTMLCanvasElement>) => {
+    const step = event.shiftKey ? 0.02 : 0.005;
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === "ArrowUp" || event.key === "ArrowDown") {
+      event.preventDefault();
+      setPlacement((prev) => ({
+        ...prev,
+        x: Math.max(0.05, Math.min(0.95, prev.x + (event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0))),
+        y: Math.max(0.05, Math.min(0.95, prev.y + (event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0))),
+      }));
+      setAnnounceText("Ring placement adjusted");
+      announce("manual_adjusted", { method: "keyboard" });
+    } else if (event.key === "+" || event.key === "=") {
+      event.preventDefault();
+      setPlacement((prev) => ({ ...prev, scale: Math.min(1.8, prev.scale + 0.05) }));
+    } else if (event.key === "-") {
+      event.preventDefault();
+      setPlacement((prev) => ({ ...prev, scale: Math.max(0.65, prev.scale - 0.05) }));
+    } else if (event.key === "[" || event.key === "]") {
+      event.preventDefault();
+      setPlacement((prev) => ({ ...prev, rotation: prev.rotation + (event.key === "[" ? -0.05 : 0.05) }));
+    }
   };
 
   return (
@@ -278,15 +356,13 @@ export default function OnHandTryOn({ config, ringSnapshot }: { config: RingDesi
         </div>
         <div className="flex items-center gap-2">
         <button type="button" onClick={() => { setPlacement({ x: ANCHOR.x, y: ANCHOR.y, scale: 1, rotation: ANCHOR.rotation }); setAnnounceText("Ring placement reset"); }} className="min-h-[44px] rounded-pill border border-theme-border px-3 text-xs text-theme-text">Reset placement</button>
-        <button type="button" aria-label={fullscreen ? "Exit fullscreen" : "Expand preview"} onClick={() => {
-          if (document.fullscreenElement) void document.exitFullscreen?.();
-          else void rootRef.current?.requestFullscreen?.();
-        }} className="min-h-[44px] min-w-[44px] rounded-pill border border-theme-border text-theme-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-theme-accent"><Expand className="mx-auto h-4 w-4" aria-hidden="true" /></button>
+        <button type="button" aria-label={fullscreen ? "Exit fullscreen" : "Expand preview"} onClick={() => void togglePreviewFullscreen()} className="min-h-[44px] min-w-[44px] rounded-pill border border-theme-border text-theme-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-theme-accent">{fullscreen ? <Minimize2 className="mx-auto h-4 w-4" aria-hidden="true" /> : <Expand className="mx-auto h-4 w-4" aria-hidden="true" />}</button>
         </div>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_56px] gap-3">
         <div ref={panelRef} className="relative overflow-hidden rounded-card border border-theme-border bg-theme-elevated">
-          <canvas ref={canvasRef} role="img" aria-label={photo ? "Your hand photo with ring placement preview" : "Illustrated model hand placeholder with ring preview"} className="block aspect-[4/3] w-full touch-none cursor-move" onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY }); }} onPointerMove={(event) => { if (pointersRef.current.has(event.pointerId)) updatePointer(event); }} onPointerUp={(event) => { pointersRef.current.delete(event.pointerId); pinchStartRef.current = null; setAnnounceText("Ring placement adjusted"); }} onPointerCancel={(event) => { pointersRef.current.delete(event.pointerId); pinchStartRef.current = null; }} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); void handleImage(event.dataTransfer.files?.[0]); setMode("your"); }} />
+          <canvas ref={canvasRef} role="img" tabIndex={0} aria-label={photo ? "Your hand photo with ring placement preview" : "Illustrated model hand placeholder with ring preview"} aria-describedby="on-hand-placement-help" className="block aspect-[4/3] w-full touch-none cursor-move focus-visible:outline focus-visible:outline-2 focus-visible:outline-theme-accent" onKeyDown={handlePlacementKey} onPointerDown={startPointer} onPointerMove={(event) => { if (pointersRef.current.has(event.pointerId)) updatePointer(event); }} onPointerUp={endPointer} onPointerCancel={endPointer} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); void handleImage(event.dataTransfer.files?.[0]); setMode("your"); }} />
+          {ringSnapshot && <span aria-hidden="true" className="pointer-events-none absolute z-[1] h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-theme-accent bg-theme-emerald/75 shadow-[0_0_0_3px_rgba(201,170,107,0.24)]" style={{ left: `${placement.x * 100}%`, top: `${placement.y * 100}%` }} />}
           {!ringSnapshot && <p className="absolute bottom-3 left-3 rounded-pill bg-theme-surface/95 px-3 py-1 text-xs text-theme-text">Return to 3D view to load the ring image</p>}
           {!photo && <p className="pointer-events-none absolute left-3 top-3 rounded-pill bg-theme-surface/95 px-3 py-1 text-xs font-medium text-theme-text">Illustration placeholder · not a photograph</p>}
           {cameraOpen && <div className="absolute inset-0 z-10 grid place-items-center bg-theme-emerald/80 p-4"><video ref={videoRef} playsInline muted className="max-h-full max-w-full rounded-card" /><div className="pointer-events-none absolute inset-0 grid place-items-center"><svg aria-hidden="true" viewBox="0 0 240 300" className="h-3/4 max-w-[65%] fill-none stroke-theme-champagne-soft stroke-2"><path d="M75 270c-16-20-28-42-33-65-3-15-4-32-4-51 0-9 12-10 14 0l9 36V68c0-12 18-12 18 0v99-126c0-13 18-13 18 0v121-132c0-13 18-13 18 0v134-111c0-12 18-12 18 0v132l9-39c4-15 20-10 17 5-7 39-14 68-27 91-10 18-25 28-44 28-13 0-25-9-33-20Z" /></svg><span className="absolute bottom-20 rounded-pill bg-theme-emerald/85 px-3 py-1 text-xs text-theme-champagne-soft">Center your hand inside the guide</span></div><div className="absolute inset-x-0 bottom-4 flex justify-center gap-2"><button type="button" onClick={() => void captureCamera()} className="min-h-[44px] rounded-pill bg-theme-accent px-5 text-theme-accent-fg">Capture</button><button type="button" onClick={stopCamera} className="min-h-[44px] rounded-pill border border-theme-accent px-5 text-theme-emerald-fg">Cancel</button></div></div>}
@@ -311,7 +387,7 @@ export default function OnHandTryOn({ config, ringSnapshot }: { config: RingDesi
         <span>Approximate size on hand · {innerDiameterMm.toFixed(1)} mm inner diameter</span>
       </label>
       <p className="sr-only" aria-live="polite">{announceText}</p>
-      <p className="mt-2 text-xs text-theme-muted">Hand detection is not included in this preview. Drag the ring to place it; pinch or use the controls to adjust.</p>
+      <p id="on-hand-placement-help" className="mt-2 text-xs text-theme-muted">Hand detection is not included in this preview. Drag to place; pinch to resize and rotate. Focus the preview and use arrow keys to move, +/− to resize, and [/] to rotate.</p>
       {mode === "your" && <div className="mt-3 flex flex-wrap gap-2">
         <p className="basis-full text-sm text-theme-muted">Camera access is requested only after you choose Use camera. You can upload a photo instead.</p>
         <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-pill border border-theme-border px-4 text-sm text-theme-text focus-within:outline focus-within:outline-2 focus-within:outline-theme-accent"><Upload className="h-4 w-4" aria-hidden="true" />Upload photo<input className="sr-only" type="file" accept="image/*" onChange={(event) => void handleImage(event.target.files?.[0])} /></label>

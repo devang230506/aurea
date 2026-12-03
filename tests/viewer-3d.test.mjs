@@ -14,6 +14,7 @@ let reg;
 let cacheMod;
 let caratTable;
 let featureFlags;
+let placement;
 
 before(() => {
   const root = process.cwd();
@@ -41,6 +42,7 @@ before(() => {
         path.join(root, "src/lib/viewer-3d/asset-cache.ts"),
         path.join(root, "src/lib/viewer-3d/carat-mm-table.ts"),
         path.join(root, "src/lib/viewer-3d/feature-flag-resolver.ts"),
+        path.join(root, "src/lib/viewer-3d/on-hand-placement.ts"),
         path.join(root, "src/lib/design-lab/catalog.ts"),
         path.join(root, "src/lib/design-lab/sizing.ts"),
       ],
@@ -54,6 +56,7 @@ before(() => {
   cacheMod = require(path.join(OUT_DIR, "out/lib/viewer-3d/asset-cache.js"));
   caratTable = require(path.join(OUT_DIR, "out/lib/viewer-3d/carat-mm-table.js"));
   featureFlags = require(path.join(OUT_DIR, "out/lib/viewer-3d/feature-flag-resolver.js"));
+  placement = require(path.join(OUT_DIR, "out/lib/viewer-3d/on-hand-placement.js"));
 });
 
 test("detectQualityTier selects correct tier from WebGL, CPU, RAM, pointer, and FPS signals", () => {
@@ -186,4 +189,25 @@ test("V2 head and band material sources follow their independent selected metals
   assert.match(source, /metalness: viewerV2 \? 1 : 0\.9/);
   assert.match(source, /roughness: viewerV2 \? 0\.12 : 0\.19/);
   assert.match(source, /comfortFitGeometry\?\.dispose\(\)/);
+});
+
+test("try-on placement maps client coordinates into canvas space and keeps drag offsets", () => {
+  const local = placement.toCanvasPoint(420, 350, 400, 300);
+  assert.deepEqual(local, { x: 20, y: 50 });
+  assert.deepEqual(
+    placement.moveHandPlacement({ x: 40, y: 30 }, { x: 80, y: 60 }, { x: 0.5, y: 0.5, scale: 1, rotation: 0 }, 200, 150),
+    { x: 0.7, y: 0.7, scale: 1, rotation: 0 }
+  );
+  assert.equal(placement.moveHandPlacement({ x: 0, y: 0 }, { x: -200, y: 300 }, { x: 0.5, y: 0.5, scale: 1, rotation: 0 }, 200, 150).x, 0.05);
+});
+
+test("try-on pinch transforms clamp scale and preserve center placement", () => {
+  const result = placement.transformHandPlacement({ x: 0.4, y: 0.6, scale: 1, rotation: 0.1 }, 100, 240, 0.2, 0.7);
+  assert.deepEqual({ x: result.x, y: result.y, scale: result.scale }, { x: 0.4, y: 0.6, scale: 1.8 });
+  assert.ok(Math.abs(result.rotation - 0.6) < 1e-9);
+});
+
+test("try-on requests a top-view transparent ring snapshot", () => {
+  const adapter = fs.readFileSync(path.join(process.cwd(), "src/components/product-viewer-3d/ViewerFeatureAdapter.tsx"), "utf8");
+  assert.match(adapter, /view: "top", size: 768, transparent: true/);
 });

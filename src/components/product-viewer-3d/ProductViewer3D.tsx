@@ -54,6 +54,7 @@ import {
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { cn } from "@/lib/utils";
 import { ImageSequenceFallback } from "./ImageSequenceFallback";
+import "./product-viewer-3d.css";
 import { ViewerFeatureAdapter } from "./ViewerFeatureAdapter";
 import { useViewerFeatureFlags } from "@/lib/viewer-3d/feature-flags";
 import type { ProductViewer3DSceneHandle } from "./ProductViewer3DScene";
@@ -230,7 +231,7 @@ const ProductViewer3DBase = forwardRef<ProductViewer3DHandle, InternalViewerProp
         }
       };
       const onFsChange = () => {
-        if (!document.fullscreenElement) setIsFullscreen(false);
+        setIsFullscreen(document.fullscreenElement === rootRef.current);
       };
       window.addEventListener("keydown", onKey);
       document.addEventListener("fullscreenchange", onFsChange);
@@ -240,17 +241,29 @@ const ProductViewer3DBase = forwardRef<ProductViewer3DHandle, InternalViewerProp
       };
     }, [isFullscreen]);
 
-    const toggleFullscreen = useCallback(() => {
+    const toggleFullscreen = useCallback(async () => {
       const el = rootRef.current;
-      setIsFullscreen((prev) => {
-        const next = !prev;
-        if (next && el?.requestFullscreen) {
-          el.requestFullscreen().catch(() => {});
-        } else if (!next && document.fullscreenElement) {
-          document.exitFullscreen().catch(() => {});
+      if (document.fullscreenElement === el) {
+        try {
+          await document.exitFullscreen();
+        } catch {
+          // Keep the existing CSS state consistent even if the browser refuses to exit.
+        } finally {
+          setIsFullscreen(false);
         }
-        return next;
-      });
+        return;
+      }
+      if (el?.requestFullscreen) {
+        try {
+          await el.requestFullscreen();
+          setIsFullscreen(true);
+        } catch {
+          // Avoid leaving the viewer in fixed positioning when browser fullscreen is denied.
+          setIsFullscreen(false);
+        }
+        return;
+      }
+      setIsFullscreen((current) => !current);
     }, []);
 
     const setMode = useCallback(
@@ -385,7 +398,7 @@ const ProductViewer3DBase = forwardRef<ProductViewer3DHandle, InternalViewerProp
           className={cn(
             "relative w-full overflow-hidden",
             viewerV2
-              ? "bg-[radial-gradient(ellipse_at_center,_var(--theme-surface)_0%,_var(--theme-bg)_72%,_var(--theme-elevated)_100%)]"
+              ? "viewer-v2-stage"
               : "bg-theme-bg",
             isFullscreen
               ? "flex-1"
@@ -773,13 +786,16 @@ export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3D
         snapshotEnabled={viewerV2 || tryOn}
       />
     );
-
+    const getSnapshot = useCallback(
+      (options: ProductViewerSnapshotOptions) => baseRef.current?.getSnapshot(options) ?? Promise.resolve(null),
+      []
+    );
     if (!tryOn) return viewer;
     return (
       <ViewerFeatureAdapter
         config={props.designLabConfig ?? DEFAULT_DESIGN_CONFIG}
         tryOn={tryOn}
-        getSnapshot={(options) => baseRef.current?.getSnapshot(options) ?? Promise.resolve(null)}
+        getSnapshot={getSnapshot}
       >
         {viewer}
       </ViewerFeatureAdapter>

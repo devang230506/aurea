@@ -19,6 +19,16 @@ test.describe("V2 ring viewer feature gate", () => {
     await page.goto("/design-lab?viewer=v2&hs=Bezel&hm=Platinum&hc=White");
     await expect(page.locator("[data-viewer-root]").first()).toHaveAttribute("data-viewer-version", "v2");
   });
+
+  test("a denied browser fullscreen request does not leave the viewer in fixed positioning", async ({ page }) => {
+    await page.addInitScript(() => {
+      HTMLElement.prototype.requestFullscreen = () => Promise.reject(new Error("fullscreen denied"));
+    });
+    await page.goto("/design-lab?viewer=v2");
+    const viewer = page.locator("[data-viewer-root]").first();
+    await page.getByRole("button", { name: "Open fullscreen" }).click();
+    await expect(viewer).not.toHaveClass(/fixed/);
+  });
 });
 
 for (const head of HEADS) {

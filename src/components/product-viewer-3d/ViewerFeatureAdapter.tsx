@@ -34,7 +34,7 @@ export function ViewerFeatureAdapter({
       const loadSnapshot = async () => {
         for (let attempt = 0; attempt < 12 && !cancelled; attempt += 1) {
           try {
-            const blob = await getSnapshot({ view: "angle", size: 768, transparent: true } satisfies ProductViewerSnapshotOptions);
+            const blob = await getSnapshot({ view: "top", size: 768, transparent: true } satisfies ProductViewerSnapshotOptions);
             if (blob) {
               if (!cancelled) setSnapshot(blob);
               return;
