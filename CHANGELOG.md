@@ -52,6 +52,31 @@
 
 ## Homepage Sections & Permanent Image Resolution (`fix/homepage-sections-images`)
 
+## Requested UI and routing work (2026-12-03)
+
+### Task 1 — Category and style cards
+- Added a shared typed `CardTile` with one documented shape per variant, consistent sizing, solid label panels, accessible states, fluid type, and local image delivery.
+- Mapped each card to a unique image record. Existing suitable subject photography was unavailable, so cards use the local neutral AUREA studio placeholder; `MISSING_IMAGES.md` lists each required 1200×1500 replacement.
+- Decision: retained the existing brand colors and font families; the card shape distinction is intentional by component type (category arch, style rounded rectangle).
+
+### Task 2 — Reviews and press
+- Moved social proof into typed data and gated production output on verified records with source URLs. Existing review and press copy is marked as sample content in `CONTENT_TO_VERIFY.md`; the unsubstantiated savings claim is explicitly flagged.
+- Added readable review styling, accessible ratings, reduced-motion-aware press scrolling, and one AUREA brand config for the logo and footer.
+- Decision: display no press quotes/logos until their source URL is supplied.
+
+### Task 3 — Navbar grouping
+- Replaced separate engagement and wedding top-level links with the ordered seven-item nav and a generic Rings mega-menu. Added mobile accordion behavior, keyboard controls, focus handling, backdrop, and hover intent.
+- Decision: existing `/design-lab` and `/diamonds` routes remain the targets while old routes stay available.
+
+### Task 4 — Missing routes
+- Added a branded noindex 404, product slug allow-list fallback, and a crawler that writes the 57-route status report to `ROUTES.md`.
+- Decision: existing product data supports real product pages; unavailable category/content destinations continue to use existing routes instead of fabricated pages.
+
+### Task 5 — Safeguards and verification
+- Added responsive Playwright assertions and snapshots, unknown-param checks, and a fixture compiler so existing unit tests run from a clean checkout.
+- Verified production build, unit tests (20/20), Playwright (4/4), route crawl (57 internal routes, all 200), lint, TypeScript, image QA, and `git diff --check`.
+- Decision: left five pre-existing raw `<img>` lint warnings in the design lab untouched because they are outside this scope.
+
 ### 9. Phase 0 Diagnosis (`a12fd8f` · `docs(audit): document Phase 0 homepage empty sections and image resolution root causes`)
 - Documented Chrome CDP baseline across `375/768/1024/1440px` + JS-disabled view and exact root causes in [`AUDIT.md`](file:///Users/user/Desktop/code/aurea/AUDIT.md):
   - `CategoryPhotoGrid` (`01`) and `GiftingSection` (`05`) trapped at `opacity: 0` due to `Reveal` `diamond-mask` `0×0` clip-path blocking Chromium `IntersectionObserver`, plus blocking `BrandedLoader` overlay without JS.
