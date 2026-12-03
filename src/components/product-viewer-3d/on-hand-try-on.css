@@ -1,0 +1,30 @@
+.skin-tone-slider {
+  appearance: none;
+  border: 1px solid var(--theme-border);
+  border-radius: 999px;
+  background: linear-gradient(to bottom, #352721 0%, #573b32 17%, #79513f 34%, #9d6d53 51%, #bd896b 68%, #d9ad8d 84%, #edcdb5 100%);
+}
+
+.skin-tone-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--theme-emerald);
+  border-radius: 50%;
+  background: var(--theme-surface);
+  box-shadow: 0 0 0 2px var(--theme-accent);
+}
+
+.skin-tone-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--theme-emerald);
+  border-radius: 50%;
+  background: var(--theme-surface);
+  box-shadow: 0 0 0 2px var(--theme-accent);
+}
+
+.skin-tone-slider:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 3px;
+}

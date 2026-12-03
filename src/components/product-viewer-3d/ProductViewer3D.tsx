@@ -54,6 +54,7 @@ import {
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { cn } from "@/lib/utils";
 import { ImageSequenceFallback } from "./ImageSequenceFallback";
+import { ViewerFeatureAdapter } from "./ViewerFeatureAdapter";
 import { useViewerFeatureFlags } from "@/lib/viewer-3d/feature-flags";
 import type { ProductViewer3DSceneHandle } from "./ProductViewer3DScene";
 import type {
@@ -755,7 +756,33 @@ const ProductViewer3DBase = forwardRef<ProductViewer3DHandle, InternalViewerProp
 
 export const ProductViewer3D = forwardRef<ProductViewer3DHandle, ProductViewer3DProps>(
   function ProductViewer3D(props, ref) {
-    const { viewerV2 } = useViewerFeatureFlags();
-    return <ProductViewer3DBase {...props} ref={ref} viewerV2={viewerV2} snapshotEnabled={viewerV2} />;
+    const { viewerV2, tryOn } = useViewerFeatureFlags();
+    const baseRef = useRef<ProductViewer3DHandle>(null);
+    useImperativeHandle(ref, () => ({
+      captureScreenshot: () => baseRef.current?.captureScreenshot() ?? null,
+      getSnapshot: (options) => baseRef.current?.getSnapshot(options) ?? Promise.resolve(null),
+      setMode: (mode) => baseRef.current?.setMode(mode),
+      setView: (view) => baseRef.current?.setView(view),
+      resetView: () => baseRef.current?.resetView(),
+    }), []);
+    const viewer = (
+      <ProductViewer3DBase
+        {...props}
+        ref={baseRef}
+        viewerV2={viewerV2}
+        snapshotEnabled={viewerV2 || tryOn}
+      />
+    );
+
+    if (!tryOn) return viewer;
+    return (
+      <ViewerFeatureAdapter
+        config={props.designLabConfig ?? DEFAULT_DESIGN_CONFIG}
+        tryOn={tryOn}
+        getSnapshot={(options) => baseRef.current?.getSnapshot(options) ?? Promise.resolve(null)}
+      >
+        {viewer}
+      </ViewerFeatureAdapter>
+    );
   }
 );
