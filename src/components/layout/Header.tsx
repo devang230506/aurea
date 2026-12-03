@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MEGA_MENU_ITEMS } from "@/lib/emerald-content";
+import { BRAND_CONFIG } from "@/lib/brand";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { useCart } from "@/lib/contexts/CartContext";
@@ -53,14 +54,17 @@ export function Header() {
   const [focusStep, setFocusStep] = useState(1);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [expandedMobileId, setExpandedMobileId] = useState<string | null>(
-    "engagement-rings"
+    null
   );
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
   const [activeMegaId, setActiveMegaId] = useState<string | null>(null);
+  const activeMegaIdRef = useRef(activeMegaId);
+  activeMegaIdRef.current = activeMegaId;
 
+  const headerRef = useRef<HTMLElement>(null);
   const lastY = useRef(0);
   const openTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
@@ -92,12 +96,29 @@ export function Header() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        const openMenuId = activeMegaIdRef.current;
+        if (openTimerRef.current) window.clearTimeout(openTimerRef.current);
+        if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
         setActiveMegaId(null);
         setSearchOpen(false);
+        if (openMenuId) document.getElementById(`nav-${openMenuId}-trigger`)?.focus();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    setActiveMegaId(null);
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    const onOutsidePointer = (event: PointerEvent) => {
+      if (!headerRef.current?.contains(event.target as Node)) setActiveMegaId(null);
+    };
+    document.addEventListener("pointerdown", onOutsidePointer);
+    return () => document.removeEventListener("pointerdown", onOutsidePointer);
   }, []);
 
   useEffect(() => {
@@ -123,7 +144,7 @@ export function Header() {
       cancelTimers();
       openTimerRef.current = window.setTimeout(() => {
         setActiveMegaId(id);
-      }, 95);
+      }, 120);
     },
     [cancelTimers]
   );
@@ -132,11 +153,11 @@ export function Header() {
     cancelTimers();
     closeTimerRef.current = window.setTimeout(() => {
       setActiveMegaId(null);
-    }, 150);
+      }, 200);
   }, [cancelTimers]);
 
   const activeMegaItem =
-    MEGA_MENU_ITEMS.find((item) => item.id === activeMegaId) ?? null;
+    MEGA_MENU_ITEMS.find((item) => item.id === activeMegaId && item.hasMenu) ?? null;
 
   const overDarkHero = isHome && !isScrolled && activeMegaId === null;
 
@@ -150,6 +171,7 @@ export function Header() {
 
   return (
     <>
+      {activeMegaId && <button type="button" aria-label="Close navigation menu" onClick={() => setActiveMegaId(null)} className="fixed inset-0 z-40 cursor-default bg-theme-emerald/20 backdrop-blur-[1px]" />}
       <Suspense fallback={null}>
         <HeaderFocusBridge
           onFocusChange={useCallback((focus: boolean, step: number) => {
@@ -160,7 +182,19 @@ export function Header() {
       </Suspense>
 
       <header
+        ref={headerRef}
         onMouseLeave={handleCloseMegaDelayed}
+        onBlur={(event) => {
+          const openId = activeMegaIdRef.current;
+          const next = event.relatedTarget;
+          const menu = openId ? document.getElementById(`mega-menu-${openId}`) : null;
+          const nextInsideMenu = Boolean(menu && next instanceof Node && menu.contains(next));
+          const nextIsTrigger = Boolean(openId && next instanceof Element && next.id === `nav-${openId}-trigger`);
+          const leavingMenuGroup = Boolean(openId && event.target instanceof Element && (
+            menu?.contains(event.target) || event.target.id === `nav-${openId}-trigger`
+          ) && !nextInsideMenu && !nextIsTrigger);
+          if (leavingMenuGroup || !event.currentTarget.contains(next as Node | null)) setActiveMegaId(null);
+        }}
         className={cn(
           "fixed top-0 left-0 right-0 z-50 transition-transform duration-300",
           !focusMode && isHidden && !mobileOpen && !searchOpen && activeMegaId === null
@@ -270,7 +304,7 @@ export function Header() {
             aria-label="AUREA Home"
           >
             <span className="font-serif text-xl sm:text-2xl font-normal tracking-tight">
-              AUREA
+              {BRAND_CONFIG.name}
             </span>
             <span className="hidden 2xl:inline-block w-px h-4 mx-1 bg-current opacity-20" />
             <span
@@ -284,39 +318,56 @@ export function Header() {
           </Link>
 
           <nav
-            className="hidden lg:flex items-center gap-2.5 xl:gap-4"
+            id="primary-navigation"
+            onKeyDown={(event) => {
+              const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("[data-nav-item]"));
+              const currentIndex = items.indexOf(document.activeElement as HTMLElement);
+              let nextIndex: number | null = null;
+              if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % items.length;
+              if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + items.length) % items.length;
+              if (event.key === "Home") nextIndex = 0;
+              if (event.key === "End") nextIndex = items.length - 1;
+              if (nextIndex !== null && items.length) {
+                event.preventDefault();
+                items[nextIndex].focus();
+              }
+            }}
+            className="hidden lg:flex items-center gap-2 xl:gap-3"
             aria-label="Main navigation"
           >
             {MEGA_MENU_ITEMS.map((item) => {
               const active = activeMegaId === item.id;
               return (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  onMouseEnter={() => handleOpenMega(item.id)}
-                  onFocus={() => setActiveMegaId(item.id)}
-                  onClick={() => setActiveMegaId(null)}
-                  aria-expanded={active}
-                  className={cn(
-                    "relative inline-flex items-center min-h-[44px] px-1 text-[11px] xl:text-xs font-medium tracking-[0.04em] whitespace-nowrap transition-colors",
-                    active
-                      ? overDarkHero
-                        ? "text-theme-champagne-soft"
-                        : "text-theme-accent-text"
-                      : overDarkHero
-                      ? "text-theme-emerald-fg/95 hover:text-theme-champagne-soft"
-                      : "text-theme-soft hover:text-theme-text"
-                  )}
-                >
-                  {item.label}
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "absolute bottom-1.5 left-0 right-0 h-[1.5px] bg-theme-accent origin-left transition-transform duration-200",
-                      active ? "scale-x-100" : "scale-x-0"
-                    )}
-                  />
-                </Link>
+                item.hasMenu ? (
+                  <button
+                    key={item.id}
+                    id={`nav-${item.id}-trigger`}
+                    type="button"
+                    data-nav-item
+                    aria-expanded={active}
+                    aria-controls={`mega-menu-${item.id}`}
+                    onMouseEnter={() => handleOpenMega(item.id)}
+                    onKeyDown={(event) => {
+                      if (event.key === "ArrowDown") {
+                        event.preventDefault();
+                        setActiveMegaId(item.id);
+                        window.requestAnimationFrame(() => document.getElementById(`mega-menu-${item.id}`)?.querySelector<HTMLElement>("a")?.focus());
+                      }
+                    }}
+                    onClick={() => {
+                      cancelTimers();
+                      setActiveMegaId(active ? null : item.id);
+                    }}
+                    className={cn("relative inline-flex items-center gap-1 min-h-[44px] px-1 text-[11px] xl:text-xs font-medium tracking-[0.04em] whitespace-nowrap transition-colors", active ? overDarkHero ? "text-theme-champagne-soft" : "text-theme-accent-text" : overDarkHero ? "text-theme-emerald-fg/95 hover:text-theme-champagne-soft" : "text-theme-soft hover:text-theme-text")}
+                  >
+                    {item.label}<ChevronDown className={cn("h-3 w-3 transition-transform", active && "rotate-180")} aria-hidden="true" />
+                    <span aria-hidden="true" className={cn("absolute bottom-1.5 left-0 right-0 h-[1.5px] bg-theme-accent origin-left transition-transform duration-200", active ? "scale-x-100" : "scale-x-0")} />
+                  </button>
+                ) : (
+                  <Link key={item.id} href={item.href} data-nav-item onFocus={() => setActiveMegaId(null)} className={cn("relative inline-flex items-center min-h-[44px] px-1 text-[11px] xl:text-xs font-medium tracking-[0.04em] whitespace-nowrap transition-colors", overDarkHero ? "text-theme-emerald-fg/95 hover:text-theme-champagne-soft" : "text-theme-soft hover:text-theme-text")}>
+                    {item.label}
+                  </Link>
+                )
               );
             })}
           </nav>
@@ -443,9 +494,13 @@ export function Header() {
         <nav className="flex flex-col divide-y divide-theme-border/60" aria-label="Mobile navigation">
           {MEGA_MENU_ITEMS.map((item) => {
             const expanded = expandedMobileId === item.id;
+            if (!item.hasMenu) {
+              return <Link key={item.id} href={item.href} onClick={() => setMobileOpen(false)} className="flex min-h-[48px] items-center py-2 text-sm font-medium text-theme-text hover:text-theme-accent">{item.label}</Link>;
+            }
             return (
               <div key={item.id} className="py-1">
                 <button
+                  id={`mobile-nav-${item.id}-trigger`}
                   type="button"
                   onClick={() =>
                     setExpandedMobileId(expanded ? null : item.id)
@@ -464,7 +519,7 @@ export function Header() {
                 </button>
                 {expanded && (
                   <div className="pb-3 pl-2 space-y-3">
-                    {item.columns.slice(0, 3).map((col) => (
+                    {item.columns.map((col) => (
                       <div key={col.heading} className="space-y-1">
                         <p className="text-[10px] uppercase tracking-[0.12em] font-semibold text-theme-accent">
                           {col.heading}
@@ -475,7 +530,7 @@ export function Header() {
                               <Link
                                 href={link.href}
                                 onClick={() => setMobileOpen(false)}
-                                className="block py-1 text-xs text-theme-soft hover:text-theme-text"
+                                className="flex min-h-[44px] items-center py-2 text-sm text-theme-soft hover:text-theme-text"
                               >
                                 {link.label}
                               </Link>

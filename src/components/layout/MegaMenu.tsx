@@ -18,14 +18,29 @@ export function MegaMenu({ item, onMouseEnter, onMouseLeave, onClose }: MegaMenu
 
   return (
     <div
+      id={`mega-menu-${item.id}`}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
+      onKeyDown={(event) => {
+        const links = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("a"));
+        const currentIndex = links.indexOf(document.activeElement as HTMLElement);
+        let nextIndex: number | null = null;
+        if (event.key === "ArrowDown" || event.key === "ArrowRight") nextIndex = (currentIndex + 1) % links.length;
+        if (event.key === "ArrowUp" || event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + links.length) % links.length;
+        if (event.key === "Home") nextIndex = 0;
+        if (event.key === "End") nextIndex = links.length - 1;
+        if (nextIndex !== null && links.length) {
+          event.preventDefault();
+          links[nextIndex].focus();
+        }
+      }}
+      aria-labelledby={`nav-${item.id}-trigger`}
       className="hidden lg:block absolute left-0 right-0 top-full bg-theme-surface facet-pattern-light border-b border-theme-accent/30 shadow-emerald-lg z-40 animate-fade-in"
       role="region"
       aria-label={`${item.label} menu`}
     >
       <div className="max-w-container mx-auto px-6 py-9 grid grid-cols-12 gap-7">
-        <div className="col-span-9 grid grid-cols-5 gap-6">
+        <div className="col-span-9 grid grid-cols-4 gap-6">
           {item.columns.map((col, idx) => (
             <div key={col.heading} className="space-y-3">
               <div className="flex items-center gap-2">
