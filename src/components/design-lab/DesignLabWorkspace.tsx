@@ -51,6 +51,8 @@ import type { DesignLabCanvasHandle } from "./DesignLabCanvas";
 import { BandThumbSvg, HeadThumbSvg, ShapeThumbSvg, WidthThumbSvg } from "./SvgSwatches";
 import { SharePopover } from "./SharePopover";
 import { SelectionBreakdownDrawer } from "./SelectionBreakdownDrawer";
+import { BuilderCertificatePanel } from "@/components/authenticity/BuilderCertificatePanel";
+import { getCertificateForProduct } from "@/content/authenticity";
 import { QuoteRequestModal } from "./QuoteRequestModal";
 
 const DesignLabCanvas = dynamic(
@@ -851,6 +853,8 @@ export function DesignLabWorkspace({ initialDiamond }: { initialDiamond: Diamond
                   })}
                 </div>
               )}
+
+              <BuilderCertificatePanel certificate={getCertificateForProduct(selectedDiamond ?? config)} />
             </div>
           )}
         </div>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200" role="img" aria-label="Sample diamond grading certificate demo">
+  <rect width="900" height="1200" fill="#f7f4ee"/>
+  <rect x="28" y="28" width="844" height="1144" rx="12" fill="none" stroke="#c9aa6b" stroke-width="2"/>
+  <rect x="44" y="44" width="812" height="1112" rx="8" fill="none" stroke="#0b2e26" stroke-width="1" opacity="0.22"/>
+
+  <text x="450" y="108" text-anchor="middle" font-family="Georgia, serif" font-size="18" letter-spacing="6" fill="#73551d">SAMPLE LABORATORY</text>
+  <text x="450" y="152" text-anchor="middle" font-family="Georgia, serif" font-size="34" fill="#0e1a17">Diamond Grading Dossier</text>
+  <text x="450" y="186" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" letter-spacing="2" fill="#5b6b66">SAMPLE CERTIFICATE — DEMO CONTENT</text>
+  <line x1="200" y1="212" x2="700" y2="212" stroke="#c9aa6b" stroke-width="1.5"/>
+
+  <rect x="90" y="248" width="720" height="106" rx="10" fill="#ffffff" stroke="#e3ddd0" stroke-width="1"/>
+  <text x="122" y="288" font-family="system-ui, sans-serif" font-size="13" letter-spacing="2" fill="#5b6b66">REPORT NUMBER</text>
+  <text x="122" y="326" font-family="Georgia, serif" font-size="26" fill="#0e1a17">DEMO-0000000</text>
+  <text x="778" y="288" text-anchor="end" font-family="system-ui, sans-serif" font-size="13" letter-spacing="2" fill="#5b6b66">ORIGIN</text>
+  <text x="778" y="326" text-anchor="end" font-family="Georgia, serif" font-size="24" fill="#0e1a17">Natural</text>
+
+  <rect x="90" y="384" width="330" height="330" rx="10" fill="#ffffff" stroke="#e3ddd0" stroke-width="1"/>
+  <polygon points="255,442 325,498 298,616 212,616 185,498" fill="none" stroke="#0b2e26" stroke-width="2"/>
+  <polygon points="255,442 290,498 255,616 220,498" fill="none" stroke="#c9aa6b" stroke-width="1.5"/>
+  <line x1="185" y1="498" x2="325" y2="498" stroke="#0b2e26" stroke-width="1.5"/>
+  <text x="255" y="676" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" letter-spacing="2" fill="#5b6b66">PROPORTION DIAGRAM (DEMO)</text>
+
+  <rect x="450" y="384" width="360" height="330" rx="10" fill="#ffffff" stroke="#e3ddd0" stroke-width="1"/>
+  <text x="480" y="426" font-family="system-ui, sans-serif" font-size="12" letter-spacing="2" fill="#73551d">EXAMPLE GRADING SPECIFICATIONS</text>
+  <text x="480" y="468" font-family="system-ui, sans-serif" font-size="15" fill="#5b6b66">Shape</text>
+  <text x="780" y="468" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" font-weight="600" fill="#0e1a17">Round Brilliant</text>
+  <text x="480" y="506" font-family="system-ui, sans-serif" font-size="15" fill="#5b6b66">Carat Weight</text>
+  <text x="780" y="506" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" font-weight="600" fill="#0e1a17">1.50 ct</text>
+  <text x="480" y="544" font-family="system-ui, sans-serif" font-size="15" fill="#5b6b66">Colour / Clarity</text>
+  <text x="780" y="544" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" font-weight="600" fill="#0e1a17">E / VS1</text>
+  <text x="480" y="582" font-family="system-ui, sans-serif" font-size="15" fill="#5b6b66">Cut Grade</text>
+  <text x="780" y="582" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" font-weight="600" fill="#0e1a17">Ideal</text>
+  <text x="480" y="620" font-family="system-ui, sans-serif" font-size="15" fill="#5b6b66">Polish / Symmetry</text>
+  <text x="780" y="620" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" font-weight="600" fill="#0e1a17">Excellent / Excellent</text>
+  <text x="480" y="658" font-family="system-ui, sans-serif" font-size="15" fill="#5b6b66">Fluorescence</text>
+  <text x="780" y="658" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" font-weight="600" fill="#0e1a17">None</text>
+
+  <rect x="90" y="746" width="720" height="190" rx="10" fill="#ffffff" stroke="#e3ddd0" stroke-width="1"/>
+  <text x="122" y="790" font-family="system-ui, sans-serif" font-size="12" letter-spacing="2" fill="#73551d">DEMO NOTICE</text>
+  <text x="122" y="832" font-family="system-ui, sans-serif" font-size="16" fill="#364540">This is a generic sample certificate layout for demonstration only.</text>
+  <text x="122" y="862" font-family="system-ui, sans-serif" font-size="16" fill="#364540">Replace with your official laboratory certificate file and update</text>
+  <text x="122" y="892" font-family="system-ui, sans-serif" font-size="16" fill="#364540">src/content/authenticity.ts with isDemo: false before launch.</text>
+
+  <circle cx="450" cy="1045" r="46" fill="none" stroke="#c9aa6b" stroke-width="2"/>
+  <circle cx="450" cy="1045" r="38" fill="none" stroke="#0b2e26" stroke-width="1" opacity="0.35"/>
+  <text x="450" y="1050" text-anchor="middle" font-family="Georgia, serif" font-size="13" letter-spacing="2" fill="#73551d">DEMO</text>
+</svg>

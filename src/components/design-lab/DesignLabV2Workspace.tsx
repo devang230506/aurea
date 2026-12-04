@@ -57,6 +57,8 @@ import { useCart } from "@/lib/contexts/CartContext";
 import { cn, formatPrice, type CurrencyCode } from "@/lib/utils";
 import type { DesignLabCanvasHandle } from "@/components/design-lab/DesignLabCanvas";
 import { SelectionBreakdownDrawer } from "@/components/design-lab/SelectionBreakdownDrawer";
+import { BuilderCertificatePanel } from "@/components/authenticity/BuilderCertificatePanel";
+import { getCertificateForProduct } from "@/content/authenticity";
 import { BuilderV2HelpDrawer } from "@/components/design-lab/BuilderV2HelpDrawer";
 import {
   BandThumbSvg,
@@ -1240,6 +1242,8 @@ export function DesignLabV2Workspace({ initialDiamond }: DesignLabV2WorkspacePro
                       <span>Book Consult</span>
                     </Link>
                   </div>
+
+                  <BuilderCertificatePanel certificate={getCertificateForProduct(pricing.selectedDiamond ?? state)} />
                 </div>
               )}
 

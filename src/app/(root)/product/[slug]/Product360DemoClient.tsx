@@ -6,6 +6,9 @@ import { Award, ChevronDown, ChevronLeft, RotateCcw, ShieldCheck, Truck } from "
 import { Button } from "@/components/ui/Button";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ProductViewer3D } from "@/components/product-viewer-3d/ProductViewer3D";
+import { AuthenticityStrip } from "@/components/authenticity/AuthenticityStrip";
+import { CertificateCard } from "@/components/authenticity/CertificateCard";
+import { getCertificateForProduct } from "@/content/authenticity";
 import { resolveProductManifestEntry } from "@/lib/viewer-3d/manifest";
 import { DIAMONDS, RING_MODELS } from "@/lib/data";
 import { cn, formatPrice, type CurrencyCode } from "@/lib/utils";
@@ -21,6 +24,7 @@ export function Product360DemoClient({ slug, title, subtitle }: Product360DemoCl
     () => resolveProductManifestEntry(slug, title, RING_MODELS[0].image),
     [slug, title]
   );
+  const certificate = useMemo(() => getCertificateForProduct(entry), [entry]);
 
   const featuredDiamond = DIAMONDS[0];
   const settingPrice = 750;
@@ -119,6 +123,7 @@ export function Product360DemoClient({ slug, title, subtitle }: Product360DemoCl
                 </Button>
               </Link>
             </div>
+            <AuthenticityStrip certificate={certificate} />
           </div>
 
           {/* Expandable Certificate Verification Panel */}
@@ -188,6 +193,8 @@ export function Product360DemoClient({ slug, title, subtitle }: Product360DemoCl
           </div>
         </aside>
       </div>
+
+      <CertificateCard certificate={certificate} />
 
       {/* Sticky Mobile Action Bar */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-theme-border bg-theme-overlay backdrop-blur-md px-4 py-3 flex items-center justify-between gap-3">
